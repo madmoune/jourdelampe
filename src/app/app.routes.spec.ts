@@ -14,6 +14,7 @@ class RouteProbe {
 
 const puzzlePaths = [
   '/enigmes',
+  '/enigmes-juniors',
   '/enigmes/zebra-pretzel',
   '/enigmes/la-fourchette',
   '/enigmes/le-debut-de-la-fin',
@@ -23,6 +24,11 @@ const puzzlePaths = [
   '/enigmes/arcade',
   '/enigmes/sens-dessus-dessous',
   '/enigmes/hommage-a-mon-pere',
+  '/enigmes-juniors/le-cavalier-fou',
+  '/enigmes-juniors/la-porcherie',
+  '/enigmes-juniors/sudoquoi',
+  '/enigmes-juniors/crossword-demineur',
+  '/enigmes-juniors/hommage-a-mon-pere',
 ];
 
 function probeRoutes(config: Routes): Routes {
@@ -94,5 +100,14 @@ describe('ouverture publique et liens de prévisualisation', () => {
     const harness = await RouterTestingHarness.create();
     await harness.navigateByUrl(path, RouteProbe);
     expect(TestBed.inject(Router).url).toBe('/cheatsheet');
+  });
+
+  it('redirige l’ancienne adresse junior vers Le cavalier fou dans le même aperçu', async () => {
+    const harness = await RouterTestingHarness.create();
+    const preview = await harness.navigateByUrl('/apercu-ia/enigmes-juniors/la-fourchette', RouteProbe);
+    expect(preview.preview).toBe(true);
+    expect(TestBed.inject(Router).url).toBe('/apercu-ia/enigmes-juniors/le-cavalier-fou');
+    await harness.navigateByUrl('/enigmes-juniors/la-fourchette', RouteProbe);
+    expect(TestBed.inject(Router).url).toBe('/');
   });
 });

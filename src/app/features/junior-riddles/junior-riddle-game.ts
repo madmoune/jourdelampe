@@ -1,0 +1,81 @@
+import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
+import { RouterLink } from '@angular/router';
+import { RiddleAnswer } from '../riddles/riddle-answer';
+import { RiddleSpoiler } from '../riddles/riddle-spoiler';
+import { PlayerProgress } from '../riddles/player-progress';
+import {
+  JUNIOR_CAVALIER_FOU_ID,
+  JUNIOR_META_ID,
+  MANCHETTES_ID,
+  PIGPEN_ID,
+  SUDOKU_ID,
+} from '../riddles/riddle-pages';
+import { RIDDLE_PREVIEW, RIDDLE_PREVIEW_PATH } from '../riddles/riddle-release';
+import { RiddleResults } from '../riddles/riddle-results';
+import { GameStore } from '../riddles/game-store';
+import { ParticipantStore } from '../riddles/participant-store';
+import { injectJuniorMetaUnlocked } from './junior-player-progress';
+import { JUNIOR_RIDDLE_IDS, JUNIOR_RIDDLE_PAGES, juniorRiddlePage } from './junior-riddle-pages';
+
+const PREVIEW_RIDDLES = [
+  {
+    id: JUNIOR_CAVALIER_FOU_ID,
+    title: JUNIOR_RIDDLE_PAGES[JUNIOR_CAVALIER_FOU_ID].title,
+    prompt: 'Dix mots cachés à trouver en sautant comme un cavalier.',
+    order: 0,
+  },
+  {
+    id: PIGPEN_ID,
+    title: JUNIOR_RIDDLE_PAGES[PIGPEN_ID].title,
+    prompt:
+      'Sept enclos à remplir. Aperçu des grilles; la réponse finale n’est pas encore configurée.',
+    order: 1,
+  },
+  {
+    id: SUDOKU_ID,
+    title: JUNIOR_RIDDLE_PAGES[SUDOKU_ID].title,
+    prompt: 'Un sudoku et neuf poses à déchiffrer. Aperçu du dossier.',
+    order: 2,
+  },
+  {
+    id: MANCHETTES_ID,
+    title: JUNIOR_RIDDLE_PAGES[MANCHETTES_ID].title,
+    prompt: 'Des mots croisés et un terrain miné. Aperçu du dossier.',
+    order: 3,
+  },
+];
+
+@Component({
+  selector: 'app-junior-riddle-game',
+  imports: [RouterLink, RiddleAnswer, RiddleSpoiler, RiddleResults],
+  templateUrl: './junior-riddle-game.html',
+  styleUrl: './junior-riddle-game.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class JuniorRiddleGame {
+  readonly canPlay = input(false);
+  private readonly preview = inject(RIDDLE_PREVIEW);
+  protected readonly pagePrefix = this.preview ? RIDDLE_PREVIEW_PATH : '';
+  protected readonly game = inject(GameStore);
+  protected readonly progress = inject(PlayerProgress);
+  private readonly participants = inject(ParticipantStore);
+  protected readonly pageFor = juniorRiddlePage;
+  protected readonly metaId = JUNIOR_META_ID;
+  protected readonly metaPage = JUNIOR_RIDDLE_PAGES[JUNIOR_META_ID];
+  protected readonly metaUnlocked = injectJuniorMetaUnlocked();
+  protected readonly total = computed(() => JUNIOR_RIDDLE_IDS.length);
+  protected readonly slots = computed(() => {
+    return JUNIOR_RIDDLE_IDS.map((id) => {
+      const existing = this.progress.riddle(id);
+      if (existing) return existing;
+      if (!this.preview) return null;
+      const draft = PREVIEW_RIDDLES.find((riddle) => riddle.id === id);
+      return draft
+        ? { ...draft, solutions: [], solvedByMe: false, infoUnlocked: false }
+        : null;
+    });
+  });
+  protected readonly revealContext = computed(
+    () => `${this.participants.participant()?.id}:${this.game.round()?.id}:${this.game.mode()}`,
+  );
+}

@@ -35,6 +35,13 @@
             Consulter la cheatsheet <span aria-hidden="true">↗</span>
           </a>
         </aside>
+        <aside class="junior-banner" aria-labelledby="junior-banner-title">
+          <div>
+            <h2 id="junior-banner-title">Parcours enfants · 7 à 13 ans</h2>
+            <p>Une sélection de dossiers du parcours adulte, réunie ici pour préparer le parcours junior.</p>
+          </div>
+          <a class="cheatsheet-link" [routerLink]="juniorPath">Ouvrir le parcours junior</a>
+        </aside>
         <section id="dossiers" aria-labelledby="dossiers-title" tabindex="-1">
           <h2 id="dossiers-title">Les énigmes</h2>
           <app-riddle-game [canPlay]="!!profile.participantName()" />

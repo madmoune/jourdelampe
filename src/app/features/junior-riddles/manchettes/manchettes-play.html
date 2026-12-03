@@ -1,0 +1,172 @@
+<section aria-labelledby="crossword-title" [class.crossword-complete-section]="crosswordComplete()">
+  <h2 id="crossword-title">Mots croisés</h2>
+  <p class="instructions">
+    Écris une lettre par case, sans espace ni accent. Sélectionne une définition pour aller au mot.
+  </p>
+  @if (crosswordComplete()) {
+    <div class="crossword-success" role="status" aria-live="polite">
+      <span aria-hidden="true">✓</span>
+      <p><strong>Mots croisés complétés&nbsp;!</strong> Toutes les réponses sont bonnes.</p>
+    </div>
+  }
+  <div class="crossword-layout">
+    <div>
+      @if (activeClue(); as clue) {
+        <p class="active-clue">
+          <strong
+            >{{ clue.number }}
+            {{ clue.direction === 'across' ? 'horizontal' : 'vertical' }}.</strong
+          >
+          {{ clue.text }}
+        </p>
+      }
+      <p class="scroll-hint">Fais défiler la grille de gauche à droite.</p>
+  @if (won()) {
+    <p class="mine-complete" role="status">Terrain déminé</p>
+  } @else {
+    <p class="board-status" role="status">
+      {{ foundCount() }} / {{ extracted().length }} cases d’extraction trouvées
+    </p>
+  }
+      <div
+        class="scroll-grid"
+        [class.crossword-complete-grid]="crosswordComplete()"
+        role="region"
+        aria-label="Grille de mots croisés"
+        tabindex="0"
+      >
+        <div class="board crossword" [style.--columns]="width">
+          @for (cell of cells; track cell.index) {
+            @if (cell.open) {
+              <div class="word-slot" [class.active]="activeCells().has(cell.index)">
+                @if (cell.number) {
+                  <span aria-hidden="true">{{ cell.number }}</span>
+                }
+                <input
+                  [id]="'word-cell-' + cell.index"
+                  type="text"
+                  maxlength="1"
+                  autocomplete="off"
+                  autocapitalize="characters"
+                  spellcheck="false"
+                  [value]="progress().letters[cell.index]"
+                  [attr.aria-label]="
+                    coordinates(cell.index) + (cell.number ? ', définition ' + cell.number : '')
+                  "
+                  [tabIndex]="letterFocus() === cell.index ? 0 : -1"
+                  (focus)="selectLetter($event, cell.index)"
+                  (input)="enterLetter($event, cell.index)"
+                  (keydown)="letterKey($event, cell.index)"
+                />
+              </div>
+            } @else {
+              <div class="block" aria-hidden="true"></div>
+            }
+          }
+        </div>
+      </div>
+    </div>
+    <div class="clues">
+      @for (group of clueGroups; track group.label) {
+        <div>
+          <h3>{{ group.label }}</h3>
+          <ul>
+            @for (clue of group.list; track clue.number) {
+              <li>
+                <button
+                  type="button"
+                  [class.current]="activeClue() === clue"
+                  (click)="chooseClue(clue)"
+                >
+                  <strong>{{ clue.number }}.</strong> {{ clue.text }}
+                </button>
+              </li>
+            }
+          </ul>
+        </div>
+      }
+    </div>
+  </div>
+</section>
+
+<section class="mine-section" [class.solved]="won()" aria-labelledby="mine-title">
+  <h2 id="mine-title">Démineur</h2>
+  <p class="instructions" id="mine-help">
+    Active le mode drapeau pour marquer les cases. Tu peux aussi utiliser le clic droit ou la touche
+    F.
+  </p>
+  <div class="mine-tools">
+    <button
+      type="button"
+      [attr.aria-pressed]="flagMode()"
+      [disabled]="crashed() || won()"
+      (click)="toggleFlagMode()"
+    >
+      Mode drapeau
+    </button>
+    <button type="button" (click)="resetMines()">Recommencer le démineur</button>
+    <p class="mine-lives" role="status">
+      {{ explosions() }} / {{ maxExplosions }} explosions utilisées
+    </p>
+    @if (crashed()) {
+      <p class="mine-crash" role="alert">
+        @if (canUndoExplosion()) {
+          Mine déclenchée. Tu peux annuler cette mine avant la 5e explosion.
+        } @else {
+          Cinquième mine déclenchée. Recommence le démineur pour repartir du début.
+        }
+      </p>
+      @if (canUndoExplosion()) {
+        <button type="button" class="undo-mine" (click)="undoExplosion()">Annuler la mine</button>
+      }
+    }
+  </div>
+  <p class="scroll-hint">Fais défiler la grille de gauche à droite.</p>
+  <div
+    class="scroll-grid"
+    role="region"
+    aria-label="Grille du démineur"
+    aria-describedby="mine-help"
+    tabindex="0"
+  >
+    <div class="board minefield" [style.--columns]="width">
+      @for (cell of cells; track cell.index; let index = $index) {
+        @let mark = progress().mines[index];
+        @let order = mark === 'clear' ? orders.get(index) : undefined;
+        <button
+          [id]="'mine-cell-' + index"
+          type="button"
+          class="mine-square"
+          [class.clear]="mark === 'clear'"
+          [class.flagged]="mark === 'flagged'"
+          [class.hit]="mark === 'hit'"
+          [disabled]="crashed() || won()"
+          [attr.aria-label]="mineLabel(index)"
+          [tabIndex]="mineFocus() === index ? 0 : -1"
+          (focus)="mineFocus.set(index)"
+          (click)="playMine(index)"
+          (contextmenu)="markMine($event, index)"
+          (keydown)="mineKey($event, index)"
+        >
+          @switch (mark) {
+            @case ('clear') {
+              @if (order) {
+                <span class="target-order">{{ order }}</span>
+              } @else if (counts[index]) {
+                {{ counts[index] }}
+              }
+            }
+            @case ('flagged') {
+              <span aria-hidden="true">⚑</span>
+            }
+            @case ('hit') {
+              <span class="mine-explosion" aria-hidden="true">💥</span>
+            }
+          }
+        </button>
+      }
+    </div>
+  </div>
+</section>
+
+

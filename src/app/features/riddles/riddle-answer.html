@@ -73,7 +73,8 @@
     <p class="success-reply">{{ feedback()?.text }}</p>
   }
   <div class="dialog-actions">
-    <a [routerLink]="listPath" fragment="dossiers" (click)="closeSuccess()">Retour aux énigmes</a
+    <a [routerLink]="listPath()" [fragment]="returnFragment()" (click)="closeSuccess()"
+      >Retour aux énigmes</a
     ><button type="button" class="secondary" (click)="closeSuccess()">Rester ici</button>
   </div>
 </dialog>

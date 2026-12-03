@@ -1,0 +1,183 @@
+:host {
+  display: block;
+  container-type: inline-size;
+}
+
+.crossword-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: 1.25rem;
+}
+
+@container (width >= 48rem) {
+  .crossword-layout {
+    grid-template-columns: max-content minmax(0, 1fr);
+  }
+}
+
+.grid-area {
+  min-width: 0;
+}
+
+.scroll-hint {
+  display: none;
+  margin: 0 0 10px;
+  color: var(--puzzle-muted);
+  font-size: 14px;
+}
+
+@container (width < 224px) {
+  .scroll-hint {
+    display: block;
+  }
+}
+
+.clear-grid {
+  min-height: 44px;
+  margin-bottom: 0.75rem;
+  padding: 0.5rem 0.875rem;
+  border: 1px solid var(--puzzle-border);
+  background: var(--puzzle-panel);
+  color: var(--puzzle-title);
+  font: inherit;
+  font-size: 0.875rem;
+  cursor: pointer;
+}
+
+.clear-grid:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.scroll-grid {
+  width: fit-content;
+  max-width: 100%;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+}
+
+.board {
+  --cell-width: clamp(32px, calc(100cqi / var(--columns)), 52px);
+  display: grid;
+  grid-template-columns: repeat(var(--columns), var(--cell-width));
+  grid-auto-rows: var(--cell-width);
+  width: max-content;
+}
+
+.cell {
+  min-width: 0;
+  min-height: 0;
+}
+
+.entry-cell {
+  position: relative;
+  background: #f3eef7;
+}
+
+.cell-number {
+  position: absolute;
+  top: 3px;
+  left: 4px;
+  color: #503b68;
+  font: 700 0.6875rem/1 monospace;
+  pointer-events: none;
+}
+
+.entry {
+  appearance: none;
+  display: block;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  overflow: hidden;
+  color-scheme: light;
+  background: transparent;
+  color: #172130;
+  box-shadow: inset 0 0 0 1px #8d769f;
+  font: 700 clamp(1rem, calc(var(--cell-width) * 0.4), 1.25rem) / 1 monospace;
+  letter-spacing: -0.035em;
+  text-overflow: clip;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.entry:focus {
+  outline: 2px solid #244b85;
+  outline-offset: -2px;
+}
+
+.clue-help {
+  margin: 0 0 0.75rem;
+  color: var(--puzzle-muted);
+  font-size: 0.875rem;
+}
+
+.clue-groups {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.75rem;
+}
+
+.clue-groups h2 {
+  margin: 0 0 0.375rem;
+  color: var(--puzzle-title);
+  font:
+    1.125rem/1.25 Georgia,
+    serif;
+}
+
+.clue-groups ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border: 1px solid var(--puzzle-border);
+  background: var(--puzzle-panel);
+}
+
+.clue-groups li + li {
+  border-block-start: 1px solid var(--puzzle-divider);
+}
+
+.clues button {
+  display: grid;
+  grid-template-columns: 1.125rem minmax(0, 1fr);
+  width: 100%;
+  min-height: 44px;
+  padding: 0.5rem 0.625rem;
+  border: 0;
+  background: transparent;
+  color: var(--puzzle-text);
+  font: inherit;
+  font-size: 0.875rem;
+  line-height: 1.4;
+  text-align: left;
+  overflow-wrap: anywhere;
+  user-select: text;
+  -webkit-user-select: text;
+  cursor: pointer;
+}
+
+.clear-grid:hover:enabled,
+.clues button:hover {
+  background: #342542;
+}
+
+.clear-grid:focus-visible,
+.clues button:focus-visible {
+  outline: 2px solid var(--puzzle-accent);
+  outline-offset: -2px;
+}
+
+.clue-number {
+  color: var(--puzzle-accent);
+  font-weight: 700;
+}
+
+.clue-length {
+  color: var(--puzzle-muted);
+  white-space: nowrap;
+}

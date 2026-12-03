@@ -1,0 +1,172 @@
+import { signal } from '@angular/core';
+import { TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
+import { RouterTestingHarness } from '@angular/router/testing';
+import { routes } from '../../../app.routes';
+import { GameMode } from '../../riddles/game.model';
+import { GameStore } from '../../riddles/game-store';
+import { ParticipantStore } from '../../riddles/participant-store';
+import { RiddleAttempts } from '../../riddles/riddle-attempts';
+import { FOURCHETTE_ID, JUNIOR_META_ID, META_ID } from '../../riddles/riddle-pages';
+import { RIDDLE_OPEN_EARLY } from '../../riddles/riddle-release';
+import { RiddleSubmissions } from '../../riddles/riddle-submissions';
+import { JUNIOR_RIDDLE_IDS } from '../junior-riddle-pages';
+import { MetaPage } from './meta-page';
+
+const path = '/enigmes-juniors/hommage-a-mon-pere';
+const adultKey = 'jdl-meta-v2:alice:one';
+const juniorKey = 'jdl-junior-meta-v1:alice:one';
+const riddle = (id: string, solver?: string) => ({
+  id,
+  solutions: solver ? [{ participantId: solver }] : [],
+});
+
+describe('méta du parcours junior', () => {
+  const round = signal({ id: 'one' });
+  const mode = signal<GameMode>('team');
+  const riddles = signal<ReturnType<typeof riddle>[]>([]);
+  const submit = vi.fn<(id: string, answer: string) => Promise<boolean>>();
+
+  beforeEach(() => {
+    round.set({ id: 'one' });
+    mode.set('team');
+    riddles.set([]);
+    submit.mockReset();
+    TestBed.configureTestingModule({
+      providers: [
+        provideRouter(routes),
+        { provide: RIDDLE_OPEN_EARLY, useValue: true },
+        { provide: RiddleAttempts, useValue: { attempts: signal([]) } },
+        { provide: RiddleSubmissions, useValue: { submit } },
+        {
+          provide: GameStore,
+          useValue: { ready: signal(true), error: signal(''), riddles, mode, round },
+        },
+        {
+          provide: ParticipantStore,
+          useValue: {
+            participant: signal({ id: 'alice', name: 'Alice' }),
+            canSolve: signal(true),
+            loading: signal(false),
+          },
+        },
+      ],
+    });
+  });
+
+  afterEach(() => {
+    localStorage.removeItem(adultKey);
+    localStorage.removeItem(juniorKey);
+    localStorage.removeItem('jdl-riddle-answer-v1:junior-meta:alice:one');
+  });
+
+  it('place les quatre mots et lit toutes les lettres des quatre croisements', async () => {
+    localStorage.setItem(adultKey, JSON.stringify(Array<string>(18 * 16).fill('ABC')));
+    const harness = await RouterTestingHarness.create();
+    await harness.navigateByUrl(`/apercu-ia${path}`, MetaPage);
+    const page = harness.routeNativeElement!;
+    const clues = [...page.querySelectorAll<HTMLButtonElement>('.clues button')];
+    const initialClues = clues.map((clue) => clue.textContent);
+    expect(initialClues[0]).toContain('Personne qui répare les chaussures.');
+    const board = page.querySelector<HTMLElement>('.board')!;
+    const fields = [...board.querySelectorAll('input')];
+    expect(fields).toHaveLength(18);
+    expect(fields.every((input) => input.value === '')).toBe(true);
+    expect(board.style.getPropertyValue('--columns')).toBe('7');
+    expect(clues.map((clue) => clue.querySelector('.clue-length')?.textContent?.trim())).toEqual([
+      '(10 lettres)',
+      '(7 lettres)',
+      '(8 lettres)',
+      '(8 lettres)',
+    ]);
+
+    function fill(index: number, value: string): void {
+      const input = page.querySelector<HTMLInputElement>(`#meta-cell-${index}`)!;
+      expect(input.maxLength).toBe(value.length);
+      input.value = value;
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+    }
+
+    clues[2].click();
+    expect(document.activeElement?.id).toBe('meta-cell-4');
+    fill(4, 'PU');
+    expect(document.activeElement?.id).toBe('meta-cell-11');
+    fill(11, 'NI');
+    expect(document.activeElement?.id).toBe('meta-cell-18');
+    for (const [index, value] of [
+      [7, 'COR'],
+      [8, 'D'],
+      [9, 'O'],
+      [10, 'N'],
+      [12, 'E'],
+      [13, 'R'],
+      [14, 'N'],
+      [18, 'T'],
+      [21, 'I'],
+      [25, 'I'],
+      [28, 'CH'],
+      [29, 'I'],
+      [30, 'F'],
+      [31, 'F'],
+      [32, 'ON'],
+      [35, 'E'],
+    ] as const) {
+      fill(index, value);
+    }
+    harness.detectChanges();
+
+    expect(clues.map((clue) => clue.textContent)).toEqual(initialClues);
+    const pieces = () =>
+      [...page.querySelectorAll<HTMLInputElement>('.crossing input')].map((input) => input.value);
+    expect(pieces()).toEqual(['COR', 'NI', 'CH', 'ON']);
+    expect(pieces().join('')).toBe('CORNICHON');
+    round.set({ id: 'two' });
+    harness.detectChanges();
+    expect(pieces()).toEqual(['', '', '', '']);
+    round.set({ id: 'one' });
+    harness.detectChanges();
+    expect(pieces().join('')).toBe('CORNICHON');
+    expect(JSON.parse(localStorage.getItem(adultKey)!)[7]).toBe('ABC');
+  });
+
+  it('déverrouille le méta public après les quatre énigmes selon le mode et soumet au dossier junior', async () => {
+    const adult = riddle(META_ID, 'alice');
+    const junior = riddle(JUNIOR_META_ID);
+    const batch = JUNIOR_RIDDLE_IDS.map((id) => riddle(id, 'bob'));
+    riddles.set([...batch.slice(1), riddle(FOURCHETTE_ID, 'bob'), adult, junior]);
+    const harness = await RouterTestingHarness.create();
+    await harness.navigateByUrl(path, MetaPage);
+    const page = harness.routeNativeElement!;
+    const grid = () => page.querySelector('app-junior-meta-grid');
+    expect(page.textContent).toContain('Résous les quatre énigmes');
+    expect(grid()).toBeNull();
+
+    riddles.set([...batch, adult, junior]);
+    harness.detectChanges();
+    expect(grid()).not.toBeNull();
+    mode.set('individual');
+    harness.detectChanges();
+    expect(grid()).toBeNull();
+    riddles.set([...JUNIOR_RIDDLE_IDS.map((id) => riddle(id, 'alice')), adult, junior]);
+    harness.detectChanges();
+    await harness.fixture.whenStable();
+    expect(grid()).not.toBeNull();
+
+    const dialog = page.querySelector('dialog')!;
+    Object.defineProperty(dialog, 'showModal', {
+      value: () => {
+        dialog.open = true;
+      },
+    });
+    const input = page.querySelector<HTMLInputElement>('#answer-junior-meta')!;
+    input.value = 'CORNICHON';
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+    await harness.fixture.whenStable();
+    submit.mockResolvedValue(true);
+    input.form!.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+    await harness.fixture.whenStable();
+    expect(submit).toHaveBeenCalledExactlyOnceWith(JUNIOR_META_ID, 'CORNICHON');
+    expect(dialog.open).toBe(true);
+    expect(dialog.querySelector('a')?.getAttribute('href')).toBe('/enigmes-juniors#missions');
+  });
+});

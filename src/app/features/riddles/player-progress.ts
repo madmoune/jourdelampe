@@ -1,7 +1,7 @@
 import { computed, inject, Injectable } from '@angular/core';
 import { GameStore } from './game-store';
 import { ParticipantStore } from './participant-store';
-import { META_ID, RIDDLE_COUNT } from './riddle-pages';
+import { isAdultRegularRiddle, JUNIOR_META_ID, META_ID, RIDDLE_COUNT } from './riddle-pages';
 import { META_PREVIEW_UNLOCKED, RIDDLE_PREVIEW } from './riddle-release';
 
 /** Accès au méta et aux informations débloquées, sans attribuer les réussites des autres. */
@@ -25,8 +25,9 @@ export class PlayerProgress {
       };
     });
   });
-  readonly riddles = computed(() => this.entries().filter((riddle) => riddle.id !== META_ID));
-  readonly meta = computed(() => this.entries().find((riddle) => riddle.id === META_ID));
+  readonly riddles = computed(() => this.entries().filter((riddle) => isAdultRegularRiddle(riddle.id)));
+  readonly meta = computed(() => this.riddle(META_ID));
+  readonly juniorMeta = computed(() => this.riddle(JUNIOR_META_ID));
   readonly solvedCount = computed(
     () => this.riddles().filter((riddle) => riddle.solutions.length > 0).length,
   );
@@ -36,6 +37,10 @@ export class PlayerProgress {
       this.riddles().length >= RIDDLE_COUNT &&
       this.solvedCount() === this.riddles().length,
   );
+
+  riddle(id: string) {
+    return this.entries().find((riddle) => riddle.id === id);
+  }
 }
 
 export function injectMetaUnlocked() {

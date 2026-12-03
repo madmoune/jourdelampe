@@ -6,7 +6,7 @@ import { GameStore } from './game-store';
 import { Participant } from './participant';
 import { ParticipantStore } from './participant-store';
 import { PlayerProgress } from './player-progress';
-import { META_ID, RIDDLE_COUNT } from './riddle-pages';
+import { JUNIOR_CAVALIER_FOU_ID, JUNIOR_META_ID, META_ID, RIDDLE_COUNT } from './riddle-pages';
 
 describe('progression du puzzle hunt selon le mode', () => {
   let catalog: BehaviorSubject<unknown>;
@@ -33,7 +33,9 @@ describe('progression du puzzle hunt selon le mode', () => {
       ...Array.from({ length: RIDDLE_COUNT - Object.keys(entries).length }, (_, index) => `extra-${index}`),
     ];
     catalog.next(Object.fromEntries(
-      [...ids, META_ID].map((id, order) => [id, { title: id, prompt: '', order }]),
+      [...ids, META_ID, JUNIOR_META_ID, JUNIOR_CAVALIER_FOU_ID].map((id, order) => [
+        id, { title: id, prompt: '', order },
+      ]),
     ));
     solutions.next(Object.fromEntries(
       ids.map((id) => [id, entries[id] ?? { alice: solve(id, 'alice', roundId) }]),
@@ -82,7 +84,10 @@ describe('progression du puzzle hunt selon le mode', () => {
       b: { charlie: solve('b', 'charlie') },
     });
     expect(store.solvedCount()).toBe(RIDDLE_COUNT);
+    expect(store.riddleCount()).toBe(RIDDLE_COUNT);
     expect(progress.meta()?.id).toBe(META_ID);
+    expect(progress.juniorMeta()?.id).toBe(JUNIOR_META_ID);
+    expect(progress.riddle(JUNIOR_CAVALIER_FOU_ID)?.id).toBe(JUNIOR_CAVALIER_FOU_ID);
     expect(progress.metaUnlocked()).toBe(true);
     expect(progress.riddles()[1].solvedByMe).toBe(false);
     expect(progress.riddles()[1].infoUnlocked).toBe(true);

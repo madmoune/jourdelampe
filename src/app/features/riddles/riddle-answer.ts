@@ -34,10 +34,14 @@ export class RiddleAnswer {
   readonly hint = input('');
   readonly previewTitle = input('');
   readonly showSolvedAnswer = input(true);
+  readonly returnPath = input('');
+  readonly returnFragment = input('dossiers');
   private readonly browser = inject(DOCUMENT).defaultView;
   protected readonly game = inject(GameStore);
   private readonly preview = inject(RIDDLE_PREVIEW);
-  protected readonly listPath = (this.preview ? RIDDLE_PREVIEW_PATH : '') + RIDDLE_LIST_PATH;
+  protected readonly listPath = computed(
+    () => this.returnPath() || (this.preview ? RIDDLE_PREVIEW_PATH : '') + RIDDLE_LIST_PATH,
+  );
   private readonly participants = inject(ParticipantStore);
   private readonly attempts = inject(RiddleAttempts);
   private readonly submissions = inject(RiddleSubmissions);

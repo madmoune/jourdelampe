@@ -14,9 +14,9 @@ import { Participant } from '../riddles/participant';
 import {
   ARCADE_ID,
   FOURCHETTE_ID,
+  isAdultRegularRiddle,
   MANCHETTES_ID,
   MATCHMAKER_ID,
-  META_ID,
   PIGPEN_ID,
   RIDDLE_COUNT,
   RIDDLE_PAGES,
@@ -99,7 +99,7 @@ export class GameAdminStore {
   readonly loading = this.loadingState.asReadonly();
   readonly riddles = computed(() => completeDashboardRiddles(this.game.riddles()));
   private readonly regularRiddles = computed(() =>
-    this.riddles().filter((riddle) => riddle.id !== META_ID),
+    this.riddles().filter((riddle) => isAdultRegularRiddle(riddle.id)),
   );
   readonly riddleCount = computed(() => this.regularRiddles().length);
   readonly solvedCount = computed(

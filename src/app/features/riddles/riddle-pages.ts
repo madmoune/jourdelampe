@@ -9,7 +9,10 @@ export const MANCHETTES_ID = 'manchettes-01';
 export const ARCADE_ID = 'arcade-01';
 export const SENS_DESSUS_DESSOUS_ID = 'sens-dessus-dessous-01';
 export const RIDDLE_LIST_PATH = '/enigmes';
+export const JUNIOR_RIDDLES_PATH = '/enigmes-juniors';
 export const META_ID = 'meta';
+export const JUNIOR_CAVALIER_FOU_ID = 'junior-cavalier-fou';
+export const JUNIOR_META_ID = 'junior-meta';
 export const RIDDLE_COUNT = 8;
 export const RIDDLE_PAGES = {
   [ZEBRA_ID]: { path: '/enigmes/zebra-pretzel', title: ZEBRA_TITLE },
@@ -28,6 +31,10 @@ export const RIDDLE_PAGES = {
   },
   [META_ID]: { path: '/enigmes/hommage-a-mon-pere', title: 'Hommage à mon père (méta)' },
 } as const;
+
+export function isAdultRegularRiddle(id: string): boolean {
+  return id !== META_ID && id !== JUNIOR_META_ID && id !== JUNIOR_CAVALIER_FOU_ID;
+}
 
 export function riddlePage(
   id: string,

@@ -1,9 +1,13 @@
 import { Route, Routes } from '@angular/router';
 import { EVENT } from './core/config/event.config';
 import { AiPortalState } from './features/ai-home/ai-portal-state';
+import { JUNIOR_RIDDLE_PAGES } from './features/junior-riddles/junior-riddle-pages';
 import {
   ARCADE_ID,
   FOURCHETTE_ID,
+  JUNIOR_CAVALIER_FOU_ID,
+  JUNIOR_META_ID,
+  JUNIOR_RIDDLES_PATH,
   MANCHETTES_ID,
   MATCHMAKER_ID,
   META_ID,
@@ -18,6 +22,14 @@ import { requireRiddleRelease, RIDDLE_PREVIEW } from './features/riddles/riddle-
 
 function puzzleRoute(id: keyof typeof RIDDLE_PAGES, loadComponent: Route['loadComponent']): Route {
   const page = RIDDLE_PAGES[id];
+  return { path: page.path.slice(1), title: `${page.title} — Le Jour de l’AI`, loadComponent };
+}
+
+function juniorPuzzleRoute(
+  id: keyof typeof JUNIOR_RIDDLE_PAGES,
+  loadComponent: Route['loadComponent'],
+): Route {
+  const page = JUNIOR_RIDDLE_PAGES[id];
   return { path: page.path.slice(1), title: `${page.title} — Le Jour de l’AI`, loadComponent };
 }
 
@@ -49,6 +61,38 @@ const riddleRoutes: Routes = [
     ),
   ),
   puzzleRoute(META_ID, () => import('./features/meta/meta-page').then((module) => module.MetaPage)),
+  juniorPuzzleRoute(JUNIOR_CAVALIER_FOU_ID, () =>
+    import('./features/junior-riddles/cavalier-fou/cavalier-fou-page').then(
+      (module) => module.CavalierFouPage,
+    ),
+  ),
+  {
+    path: `${JUNIOR_RIDDLES_PATH.slice(1)}/la-fourchette`,
+    pathMatch: 'full',
+    redirectTo: JUNIOR_RIDDLE_PAGES[JUNIOR_CAVALIER_FOU_ID].path.slice(1),
+  },
+  juniorPuzzleRoute(PIGPEN_ID, () =>
+    import('./features/junior-riddles/pigpen/pigpen-page').then((module) => module.PigpenPage),
+  ),
+  juniorPuzzleRoute(SUDOKU_ID, () =>
+    import('./features/junior-riddles/sudoku/sudoku-page').then((module) => module.SudokuPage),
+  ),
+  juniorPuzzleRoute(MANCHETTES_ID, () =>
+    import('./features/junior-riddles/manchettes/manchettes-page').then(
+      (module) => module.ManchettesPage,
+    ),
+  ),
+  juniorPuzzleRoute(JUNIOR_META_ID, () =>
+    import('./features/junior-riddles/meta/meta-page').then((module) => module.MetaPage),
+  ),
+  {
+    path: JUNIOR_RIDDLES_PATH.slice(1),
+    title: 'Les énigmes juniors — Le Jour de l’AI',
+    loadComponent: () =>
+      import('./features/junior-riddles/junior-riddles-page').then(
+        (module) => module.JuniorRiddlesPage,
+      ),
+  },
   {
     path: RIDDLE_LIST_PATH.slice(1),
     title: 'Les énigmes — Le Jour de l’AI',
@@ -69,7 +113,9 @@ export const routes: Routes = [
       },
     ],
   },
-  ...riddleRoutes.map((route) => ({ ...route, canMatch: [requireRiddleRelease] })),
+  ...riddleRoutes.map((route) =>
+    route.redirectTo === undefined ? { ...route, canMatch: [requireRiddleRelease] } : route,
+  ),
   {
     path: 'gestion-enigmes',
     title: `Tableau de bord des énigmes — ${EVENT.name}`,

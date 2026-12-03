@@ -1,6 +1,6 @@
 import { GameMode, GameRiddle, RiddleSolution } from '../riddles/game.model';
 import { parseParticipant, Participant } from '../riddles/participant';
-import { META_ID, RIDDLE_COUNT } from '../riddles/riddle-pages';
+import { isAdultRegularRiddle, RIDDLE_COUNT } from '../riddles/riddle-pages';
 
 type ProgressRiddle = GameRiddle & {
   readonly solutions: readonly RiddleSolution[];
@@ -24,7 +24,7 @@ export function summarizePlayers(
   mode: GameMode,
   ready: boolean,
 ) {
-  const mainRiddles = riddles.filter((riddle) => riddle.id !== META_ID);
+  const mainRiddles = riddles.filter((riddle) => isAdultRegularRiddle(riddle.id));
   const teamMetaUnlocked =
     mainRiddles.length >= RIDDLE_COUNT &&
     mainRiddles.every((riddle) => riddle.solutions.length > 0);

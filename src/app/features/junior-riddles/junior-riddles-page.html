@@ -1,0 +1,56 @@
+<div class="puzzle-world junior-world">
+  <a class="skip-link" [routerLink]="[]" queryParamsHandling="preserve" fragment="missions">
+    Aller aux missions
+  </a>
+  <div class="puzzle-shell">
+    <header class="puzzle-header">
+      <a [routerLink]="homePath" (click)="portal.revealed.set(true)">← Le Jour de l’AI</a>
+      <span>CANAL DE SECOURS · 7 À 13 ANS</span>
+    </header>
+
+    <main class="puzzle-main">
+      <div class="puzzle-heading">
+        <p class="junior-kicker">TRANSMISSION POUR LES JEUNES ÉQUIPES</p>
+        <h1>Les énigmes juniors</h1>
+        <p class="flavor-text">
+          L’AI a caché une deuxième voie dans ses dossiers. Une sélection d’énigmes du parcours
+          adulte est réunie ici pour servir de base au parcours junior.
+        </p>
+      </div>
+
+      <div class="junior-actions">
+        <a
+          class="cheatsheet-link"
+          routerLink="/cheatsheet"
+          [queryParams]="{ retour: router.url }"
+          target="_blank"
+          rel="noopener"
+          aria-label="Consulter la cheatsheet pour les enfants (nouvel onglet)"
+        >
+          Ouvrir la cheatsheet
+        </a>
+      </div>
+
+      <div class="junior-intro" role="note">
+        <strong>Version de travail</strong>
+        <span>Cette sélection est une copie de travail. Nous adapterons ensuite chaque énigme aux jeunes équipes.</span>
+      </div>
+
+      <div class="puzzle-play">
+        <app-riddle-access id="profil" #profile tabindex="-1" />
+
+        <section id="missions" aria-labelledby="missions-title" tabindex="-1">
+          <div class="missions-heading">
+            <div>
+              <p class="section-kicker">DOSSIERS À OUVRIR</p>
+              <h2 id="missions-title">Les énigmes</h2>
+            </div>
+          </div>
+          <app-junior-riddle-game [canPlay]="!!profile.participantName()" />
+        </section>
+      </div>
+    </main>
+
+    <footer class="puzzle-footer">LE JOUR DE L’AI · CANAL JUNIOR</footer>
+  </div>
+</div>

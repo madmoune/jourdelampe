@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { normalizeAnswer } from './game.model';
-import { META_ID } from './riddle-pages';
+import { JUNIOR_META_ID, META_ID } from './riddle-pages';
 
 const WRONG_ANSWER_REPLIES = [
   'Vous venez de gaspiller quelques secondes. Minuit approche. J’éteins d’abord le party, puis le monde.',
@@ -60,6 +60,9 @@ export class RiddleReplies {
   private readonly correct = new ReplyRotation(CORRECT_ANSWER_REPLIES);
 
   wrongAnswer(name: string, submission?: { riddleId: string; answer: string }): string {
+    if (submission?.riddleId === JUNIOR_META_ID) {
+      return 'Vérifie l’ordre de lecture des croisements, puis réessaie.';
+    }
     if (submission?.riddleId === META_ID && normalizeAnswer(submission.answer) === '2000') {
       return 'Qui 2000?';
     }
@@ -68,6 +71,7 @@ export class RiddleReplies {
 
   correctAnswer(riddleId?: string): string {
     if (riddleId === META_ID) return META_SUCCESS_REPLY;
+    if (riddleId === JUNIOR_META_ID) return 'Bravo! Tu as trouvé le mot final du parcours junior.';
     return this.correct.next();
   }
 }

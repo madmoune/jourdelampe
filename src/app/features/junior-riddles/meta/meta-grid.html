@@ -1,0 +1,66 @@
+<div class="crossword-layout">
+  <div class="grid-area">
+    <p class="scroll-hint">Fais défiler la grille pour voir toutes les cases.</p>
+    <button type="button" class="clear-grid" [disabled]="!hasLetters()" (click)="clearGrid()">
+      Vider la grille
+    </button>
+    <div class="scroll-grid" role="region" aria-label="Grille du méta">
+      @for (context of [storageKey()]; track context) {
+        <div class="board" [style.--columns]="width">
+          @for (capacity of capacities; track $index; let index = $index) {
+            @if (capacity) {
+              @let number = clueNumbers.get(index);
+              <div class="cell entry-cell" [class.crossing]="crossings.has(index)">
+                @if (number) {
+                  <span class="cell-number" aria-hidden="true">{{ number }}</span>
+                }
+                <input
+                  #cell
+                  [id]="'meta-cell-' + index"
+                  class="entry"
+                  type="text"
+                  [maxLength]="capacity"
+                  autocomplete="off"
+                  autocapitalize="characters"
+                  spellcheck="false"
+                  [value]="letters()[index]"
+                  [tabIndex]="focused() === index ? 0 : -1"
+                  [attr.aria-label]="describeCell(index)"
+                  (focus)="selectCell(cell, index)"
+                  (input)="editCell($event, index, capacity)"
+                  (keydown)="moveFocus($event, index)"
+                />
+              </div>
+            } @else {
+              <span class="cell" aria-hidden="true"></span>
+            }
+          }
+        </div>
+      }
+    </div>
+  </div>
+
+  <aside class="clues" aria-label="Indices des mots croisés">
+    <p class="clue-help">Choisis un indice pour placer son mot.</p>
+    <div class="clue-groups">
+      @for (group of clueGroups; track group.label) {
+        <section>
+          <h2>{{ group.label }}</h2>
+          <ul role="list">
+            @for (clue of group.clues; track clue.start) {
+              <li>
+                <button type="button" (click)="chooseClue(clue)">
+                  <span class="clue-number">{{ clue.number }}</span>
+                  <span>
+                    {{ clue.text }}
+                    <span class="clue-length"> ({{ clue.letterCount }} lettres)</span>
+                  </span>
+                </button>
+              </li>
+            }
+          </ul>
+        </section>
+      }
+    </div>
+  </aside>
+</div>

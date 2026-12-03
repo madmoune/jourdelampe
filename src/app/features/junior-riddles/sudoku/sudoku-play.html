@@ -1,0 +1,111 @@
+<div class="vigie" (window:keydown)="toggleNotesFromHotkey($event)">
+  <section class="sudoku" aria-labelledby="sudoku-title">
+    <h2 id="sudoku-title">Sudoku</h2>
+
+    <div class="sudoku-tools">
+      <button
+        type="button"
+        class="notes-toggle"
+        [attr.aria-pressed]="notesMode()"
+        (click)="toggleNotesMode()"
+      >
+        {{ notesMode() ? 'Désactiver les notes' : 'Activer les notes' }}
+      </button>
+      <button
+        type="button"
+        class="clear-grid"
+        title="Effacer les chiffres et les notes saisis"
+        [disabled]="!hasEntries()"
+        (click)="clearGrid()"
+      >
+        Vider le sudoku
+      </button>
+      <span class="notes-shortcut">Touche <kbd>+</kbd></span>
+    </div>
+
+    <table aria-labelledby="sudoku-title">
+      <tbody>
+        @for (row of positions; track row) {
+          <tr>
+            @for (column of positions; track column) {
+              @let cell = row * size + column;
+              @let digit = board()[cell];
+              @let candidates = notes()[cell];
+              <td
+                [class.given]="givens[cell]"
+                [class.box-right]="(column + 1) % boxSize === 0 && column < size - 1"
+                [class.box-bottom]="(row + 1) % boxSize === 0 && row < size - 1"
+              >
+                <input
+                  type="text"
+                  inputmode="numeric"
+                  autocomplete="off"
+                  spellcheck="false"
+                  [id]="'sudoku-cell-' + cell"
+                  [value]="notesMode() && !digit ? candidates : digit || ''"
+                  [maxLength]="notesMode() ? size * 2 : 1"
+                  [class.notes]="!digit && candidates"
+                  [readOnly]="!!givens[cell] || (notesMode() && !!digit)"
+                  [attr.aria-label]="
+                    'Ligne ' +
+                    (row + 1) +
+                    ', colonne ' +
+                    (column + 1) +
+                    (!notesMode() && candidates ? ', notes ' + candidates : '')
+                  "
+                  [tabIndex]="focused() === cell ? 0 : -1"
+                  (focus)="selectCell($event, cell)"
+                  (input)="editCell($event, cell)"
+                  (keydown)="moveFocus($event, row, column)"
+                />
+                @if (!digit && candidates) {
+                  <span class="candidates" aria-hidden="true">
+                    @for (position of positions; track position) {
+                      <span>{{
+                        candidates.includes((position + 1).toString()) ? position + 1 : ''
+                      }}</span>
+                    }
+                  </span>
+                }
+              </td>
+            }
+          </tr>
+        }
+      </tbody>
+    </table>
+    @if (complete() || filledCount() === size * size) {
+      <p class="grid-status" [class.valid]="complete()" role="status">
+        @if (complete()) {
+          ✓ Grille correcte. Les drapeaux sont en place.
+        } @else {
+          Grille remplie. Vérifie qu’aucun chiffre ne se répète dans une ligne, une colonne ou un
+          bloc.
+        }
+      </p>
+    }
+  </section>
+
+  <section class="semaphore" aria-label="Les signaux">
+    <ol class="signal-grid" aria-label="Chiffres et positions des drapeaux">
+      @for (pair of flagDigits; track $index; let box = $index) {
+        <li>
+          <div
+            class="signal-flags"
+            [attr.aria-label]="'Bloc ' + (box + 1) + ' : ' + pair[1] + ' et ' + pair[0]"
+          >
+            <span class="digit-flag" role="img" [attr.aria-label]="'Drapeau ' + pair[1]">
+              <span class="flag-pole" aria-hidden="true"></span>
+              <span class="flag-cloth">{{ pair[1] }}</span>
+            </span>
+            <span class="digit-flag" role="img" [attr.aria-label]="'Drapeau ' + pair[0]">
+              <span class="flag-pole" aria-hidden="true"></span>
+              <span class="flag-cloth">{{ pair[0] }}</span>
+            </span>
+          </div>
+        </li>
+      }
+    </ol>
+  </section>
+</div>
+
+

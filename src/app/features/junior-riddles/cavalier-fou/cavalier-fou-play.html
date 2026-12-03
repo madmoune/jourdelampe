@@ -1,0 +1,128 @@
+<div class="workspace">
+  <section class="rules" aria-labelledby="cavalier-rules-title">
+    <h2 id="cavalier-rules-title">Comment jouer?</h2>
+    <p id="cavalier-rules">
+      Retrouve les dix mots cachés en te déplaçant comme un cavalier aux échecs.
+    </p>
+    <p id="cavalier-jump-rule">
+      Choisis la première lettre d’un mot. Le cavalier saute en L, deux cases dans une direction,
+      puis une case sur le côté. Il peut sauter par-dessus les autres lettres. Chaque case ne sert
+      qu’une fois.
+    </p>
+    <figure>
+      <div class="example" aria-hidden="true">
+        @for (tile of example; track $index) {
+          <span [class.knight]="tile.knight" [class.landing]="tile.landing">
+            @if (tile.knight) {
+              ♞
+            }
+          </span>
+        }
+      </div>
+      <figcaption>Les huit déplacements possibles du cavalier.</figcaption>
+    </figure>
+  </section>
+
+  <section class="play" aria-label="Le cavalier fou, jeu de mots cachés">
+    <div class="board-header">
+      <p class="progress" role="status">
+        {{ foundPaths().length }} / {{ words.length }} mots trouvés
+      </p>
+      <button
+        type="button"
+        class="restart"
+        [disabled]="!foundPaths().length && !path().length"
+        (click)="restart()"
+      >
+        Recommencer
+      </button>
+    </div>
+
+    <table
+      class="board"
+      aria-label="Grille de huit lignes et huit colonnes"
+      aria-describedby="cavalier-rules cavalier-jump-rule"
+    >
+      <tbody>
+        @for (row of rows; track $index; let rowIndex = $index) {
+          <tr>
+            @for (letter of row; track $index; let column = $index) {
+              @let index = rowIndex * size + column;
+              @let word = occupied().get(index);
+              <td>
+                <button
+                  type="button"
+                  class="tile"
+                  [class.claimed]="!!word"
+                  [class.dimmed]="!!word && !!highlightedWord() && word.text !== highlightedWord()"
+                  [class.current]="path().includes(index)"
+                  [class.last]="path().at(-1) === index"
+                  [class.destination]="destinations().has(index)"
+                  [style.--word-color]="word?.color"
+                  [attr.data-cell]="index"
+                  [attr.aria-label]="cellLabel(index, letter)"
+                  [attr.aria-pressed]="path().includes(index)"
+                  [attr.aria-disabled]="word || complete() ? 'true' : null"
+                  [tabIndex]="focused() === index ? 0 : -1"
+                  (focus)="focused.set(index)"
+                  (keydown)="moveFocus($event, index)"
+                  (click)="playCell(index)"
+                >
+                  {{ letter }}
+                </button>
+              </td>
+            }
+          </tr>
+        }
+      </tbody>
+    </table>
+
+    <div class="path-controls">
+      <p class="current-path">
+        Tracé en cours <strong>{{ pathText() || '—' }}</strong>
+      </p>
+      <div class="path-actions">
+        <button type="button" [disabled]="!path().length" (click)="undo()">
+          Retirer la dernière lettre
+        </button>
+        <button type="button" [disabled]="!path().length" (click)="clearPath()">
+          Effacer le tracé
+        </button>
+      </div>
+    </div>
+    <p class="feedback" role="status">{{ feedback() }}</p>
+
+    <section class="word-panel" aria-labelledby="cavalier-words-title">
+      <h2 id="cavalier-words-title">Mots à trouver</h2>
+      @if (foundPaths().length) {
+        <label class="word-filter">
+          <span>Parcours à mettre en évidence</span>
+          <select
+            #wordFilter
+            [value]="highlightedWord()"
+            (change)="highlightedWord.set(wordFilter.value)"
+          >
+            <option value="">Tous les mots trouvés</option>
+            @for (word of words; track word.text) {
+              @if (foundWords().has(word)) {
+                <option [value]="word.text">{{ word.text }}</option>
+              }
+            }
+          </select>
+        </label>
+      }
+      <ul class="word-list" role="list">
+        @for (word of words; track word.text) {
+          <li [class.found]="foundWords().has(word)">
+            <span class="word-dot" [style.background]="word.color" aria-hidden="true"></span>
+            <span>{{ word.text }}</span>
+            @if (foundWords().has(word)) {
+              <span class="word-check" role="img" aria-label="Mot trouvé">✓</span>
+            }
+          </li>
+        }
+      </ul>
+    </section>
+
+  </section>
+</div>

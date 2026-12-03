@@ -12,7 +12,7 @@ import {
   parseRound,
   parseSolutions,
 } from './game.model';
-import { META_ID, RIDDLE_COUNT } from './riddle-pages';
+import { isAdultRegularRiddle, RIDDLE_COUNT } from './riddle-pages';
 
 @Injectable({ providedIn: 'root' })
 export class GameStore {
@@ -37,7 +37,7 @@ export class GameStore {
     })),
   );
   private readonly regularRiddles = computed(() =>
-    this.riddles().filter((riddle) => riddle.id !== META_ID),
+    this.riddles().filter((riddle) => isAdultRegularRiddle(riddle.id)),
   );
   readonly riddleCount = computed(() => this.regularRiddles().length);
   readonly solvedCount = computed(
