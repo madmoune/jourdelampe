@@ -2,82 +2,105 @@
   <ng-content select="[grid-sidebar]" />
   <div class="grid-main">
     <div class="grid-toolbar">
+      <p class="scroll-hint">Fais défiler le tableau pour voir toutes les colonnes.</p>
       <button type="button" class="clear-grid" [disabled]="!hasMarks()" (click)="clear()">
         Vider la grille
       </button>
     </div>
 
-    <div class="grid-blocks" role="group" aria-label="Grille de déduction Zebra">
-      @for (block of blocks; track block.row + ':' + block.column; let number = $index) {
-        @let rows = categories[block.row];
-        @let columns = categories[block.column];
-        <table class="grid-block">
-          <caption>
-            Bloc
-            {{
-              number + 1
-            }}.
-            {{
-              rows.label
-            }}
-            et
-            {{
-              columns.label.toLowerCase()
-            }}
-          </caption>
-          <thead>
-            <tr>
-              <th scope="col" class="row-heading" [class.name-heading]="block.row === 'name'">
-                {{ rows.label }}
+    <div class="grid-scroll" role="region" aria-label="Grille de déduction Zebra" tabindex="0">
+      <table class="zebra-table" [style.--association-columns]="columnCount">
+        <caption>
+          Noms, nourritures, vaisselle et breuvages
+        </caption>
+        <colgroup>
+          <col class="row-group-column" />
+          <col class="row-label-column" />
+        </colgroup>
+        @for (column of columns; track column) {
+          <colgroup>
+            <col class="association-column" [attr.span]="categories[column].values.length" />
+          </colgroup>
+        }
+        <thead>
+          <tr class="group-headings">
+            <td colspan="2" rowspan="2" class="corner"></td>
+            @for (column of columns; track column) {
+              <th scope="colgroup" [attr.colspan]="categories[column].values.length">
+                {{ categories[column].label }}
               </th>
-              @for (value of columns.values; track value) {
-                <th scope="col">{{ value }}</th>
+            }
+          </tr>
+          <tr class="value-headings">
+            @for (column of columns; track column) {
+              @for (value of categories[column].values; track value) {
+                <th scope="col" [class.block-start]="$first" [class.block-end]="$last">
+                  {{ value }}
+                </th>
               }
-            </tr>
-          </thead>
+            }
+          </tr>
+        </thead>
+        @for (group of rowGroups; track group.id) {
           <tbody>
-            @for (value of rows.values; track value; let row = $index) {
+            @for (value of group.values; track value; let row = $index) {
               <tr>
+                @if ($first) {
+                  <th scope="rowgroup" class="row-group" [attr.rowspan]="group.values.length">
+                    <span>{{ group.label }}</span>
+                  </th>
+                }
                 <th scope="row" class="row-label">{{ value }}</th>
-                @for (columnValue of columns.values; track columnValue; let column = $index) {
-                  @let state = cellState(marks(), block, row, column);
-                  <td
-                    class="cell"
-                    [class.yes]="state === 'yes'"
-                    [class.no]="state === 'no'"
-                    [class.blocked]="state === 'blocked'"
-                  >
-                    <button
-                      type="button"
-                      [attr.aria-label]="label(block, row, column, state)"
-                      [attr.aria-pressed]="state === 'yes'"
-                      [disabled]="state === 'blocked'"
-                      (click)="click(block, row, column)"
+                @for (block of group.blocks; track block.column) {
+                  @for (
+                    columnValue of categories[block.column].values;
+                    track columnValue;
+                    let column = $index
+                  ) {
+                    @let state = cellState(marks(), block, row, column);
+                    @let letter =
+                      state === 'empty' || state === 'yes' ? block.letters[row][column] : '';
+                    <td
+                      class="cell"
+                      [class.yes]="state === 'yes'"
+                      [class.no]="state === 'no'"
+                      [class.blocked]="state === 'blocked'"
+                      [class.block-start]="$first"
+                      [class.block-end]="$last"
                     >
-                      <span class="cell-letter" aria-hidden="true">{{
-                        block.letters[row][column]
-                      }}</span>
-                      @if (state === 'yes' || state === 'no') {
-                        <span class="cell-mark" aria-hidden="true">{{
-                          state === 'yes' ? '✓' : '×'
-                        }}</span>
-                      }
-                    </button>
-                  </td>
+                      <button
+                        type="button"
+                        [attr.aria-label]="label(value, columnValue, state, letter)"
+                        [attr.aria-pressed]="state === 'yes'"
+                        [disabled]="state === 'blocked'"
+                        (click)="click(block, row, column)"
+                      >
+                        @if (letter) {
+                          <span class="cell-letter" aria-hidden="true">{{ letter }}</span>
+                        }
+                        @if (state === 'yes' || state === 'no') {
+                          <span class="cell-mark" aria-hidden="true">{{
+                            state === 'yes' ? '✓' : '×'
+                          }}</span>
+                        }
+                      </button>
+                    </td>
+                  }
+                }
+                @if (group.unusedColumns) {
+                  <td class="unused" [attr.colspan]="group.unusedColumns" aria-hidden="true"></td>
                 }
               </tr>
             }
           </tbody>
-        </table>
-      }
+        }
+      </table>
     </div>
 
     <div class="grid-feedback" aria-live="polite" aria-atomic="true">
       @switch (verdict()) {
         @case ('correct') {
-          <p class="grid-success">
-            <strong>Grille validée!</strong> Lis les lettres cochées dans l’ordre des blocs.
-          </p>
+          <p class="grid-success"><strong>Grille validée</strong></p>
         }
         @case ('incorrect') {
           <p class="grid-error">

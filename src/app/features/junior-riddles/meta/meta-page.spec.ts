@@ -15,7 +15,8 @@ import { MetaPage } from './meta-page';
 
 const path = '/enigmes-juniors/hommage-a-mon-pere';
 const adultKey = 'jdl-meta-v2:alice:one';
-const juniorKey = 'jdl-junior-meta-v1:alice:one';
+const juniorKey = 'jdl-junior-meta-v2:alice:one';
+const previousJuniorKey = 'jdl-junior-meta-v1:alice:one';
 const riddle = (id: string, solver?: string) => ({
   id,
   solutions: solver ? [{ participantId: solver }] : [],
@@ -57,6 +58,7 @@ describe('méta du parcours junior', () => {
   afterEach(() => {
     localStorage.removeItem(adultKey);
     localStorage.removeItem(juniorKey);
+    localStorage.removeItem(previousJuniorKey);
     localStorage.removeItem('jdl-riddle-answer-v1:junior-meta:alice:one');
   });
 
@@ -65,12 +67,13 @@ describe('méta du parcours junior', () => {
     const harness = await RouterTestingHarness.create();
     await harness.navigateByUrl(`/apercu-ia${path}`, MetaPage);
     const page = harness.routeNativeElement!;
+    expect(page.querySelector('h1')?.textContent).toBe('Casquette');
     const clues = [...page.querySelectorAll<HTMLButtonElement>('.clues button')];
     const initialClues = clues.map((clue) => clue.textContent);
     expect(initialClues[0]).toContain('Personne qui répare les chaussures.');
     const board = page.querySelector<HTMLElement>('.board')!;
     const fields = [...board.querySelectorAll('input')];
-    expect(fields).toHaveLength(19);
+    expect(fields).toHaveLength(20);
     expect(fields.every((input) => input.value === '')).toBe(true);
     expect(board.style.getPropertyValue('--columns')).toBe('7');
     expect(clues.map((clue) => clue.querySelector('.clue-length')?.textContent?.trim())).toEqual([
@@ -89,28 +92,30 @@ describe('méta du parcours junior', () => {
 
     clues[2].click();
     expect(document.activeElement?.id).toBe('meta-cell-4');
-    fill(4, 'MU');
+    fill(4, 'M');
     expect(document.activeElement?.id).toBe('meta-cell-11');
-    fill(11, 'NI');
+    fill(11, 'U');
     expect(document.activeElement?.id).toBe('meta-cell-18');
+    fill(18, 'NI');
+    expect(document.activeElement?.id).toBe('meta-cell-25');
     for (const [index, value] of [
-      [7, 'COR'],
-      [8, 'D'],
-      [9, 'O'],
-      [10, 'N'],
-      [12, 'E'],
-      [13, 'R'],
-      [14, 'N'],
-      [18, 'T'],
-      [21, 'I'],
-      [25, 'I'],
-      [28, 'CH'],
-      [29, 'I'],
-      [30, 'F'],
-      [31, 'F'],
-      [32, 'ON'],
-      [35, 'E'],
-      [39, 'S'],
+      [14, 'COR'],
+      [15, 'D'],
+      [16, 'O'],
+      [17, 'N'],
+      [19, 'E'],
+      [20, 'R'],
+      [21, 'N'],
+      [25, 'T'],
+      [28, 'I'],
+      [32, 'I'],
+      [35, 'CH'],
+      [36, 'I'],
+      [37, 'F'],
+      [38, 'F'],
+      [39, 'ON'],
+      [42, 'E'],
+      [46, 'S'],
     ] as const) {
       fill(index, value);
     }
@@ -121,6 +126,11 @@ describe('méta du parcours junior', () => {
       [...page.querySelectorAll<HTMLInputElement>('.crossing input')].map((input) => input.value);
     expect(pieces()).toEqual(['COR', 'NI', 'CH', 'ON']);
     expect(pieces().join('')).toBe('CORNICHON');
+    expect(
+      [4, 11, 18, 25, 32, 39, 46]
+        .map((index) => page.querySelector<HTMLInputElement>(`#meta-cell-${index}`)!.value)
+        .join(''),
+    ).toBe('MUNITIONS');
     round.set({ id: 'two' });
     harness.detectChanges();
     expect(pieces()).toEqual(['', '', '', '']);
@@ -128,6 +138,24 @@ describe('méta du parcours junior', () => {
     harness.detectChanges();
     expect(pieces().join('')).toBe('CORNICHON');
     expect(JSON.parse(localStorage.getItem(adultKey)!)[7]).toBe('ABC');
+  });
+
+  it.each([
+    ['M', ''],
+    ['MU', 'U'],
+  ])('restaure le brouillon lorsque l’ancienne première case contient %s', async (saved, second) => {
+    const previous = Array<string>(42).fill('');
+    previous[4] = saved;
+    previous[7] = 'COR';
+    previous[32] = 'ON';
+    localStorage.setItem(previousJuniorKey, JSON.stringify(previous));
+    const harness = await RouterTestingHarness.create();
+    await harness.navigateByUrl(`/apercu-ia${path}`, MetaPage);
+    const page = harness.routeNativeElement!;
+    const read = (index: number) =>
+      page.querySelector<HTMLInputElement>(`#meta-cell-${index}`)!.value;
+
+    expect([read(4), read(11), read(14), read(39)]).toEqual(['M', second, 'COR', 'ON']);
   });
 
   it('déverrouille le méta public après les quatre énigmes selon le mode et soumet au dossier junior', async () => {

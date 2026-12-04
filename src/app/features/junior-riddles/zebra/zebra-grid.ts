@@ -40,7 +40,19 @@ export class JuniorZebraGrid {
     computation: (key) => this.restore(key),
   });
   protected readonly categories = ZEBRA_CATEGORIES;
-  protected readonly blocks = ZEBRA_BLOCKS;
+  protected readonly columns = ['food', 'dish', 'drink'] as const;
+  protected readonly columnCount = this.columns.reduce(
+    (count, column) => count + this.categories[column].values.length,
+    0,
+  );
+  protected readonly rowGroups = (['name', 'drink', 'dish'] as const).map((id) => {
+    const blocks = ZEBRA_BLOCKS.filter((block) => block.row === id);
+    const usedColumns = blocks.reduce(
+      (count, block) => count + this.categories[block.column].values.length,
+      0,
+    );
+    return { id, ...this.categories[id], blocks, unusedColumns: this.columnCount - usedColumns };
+  });
   protected readonly hasMarks = computed(() => Object.keys(this.marks()).length > 0);
   protected readonly verdict = computed(() => gridVerdict(this.marks()));
   protected readonly cellState = cellState;
@@ -53,11 +65,9 @@ export class JuniorZebraGrid {
     this.save({});
   }
 
-  protected label(block: ZebraBlock, row: number, column: number, state: ZebraCell): string {
-    const rowValue = this.categories[block.row].values[row];
-    const columnValue = this.categories[block.column].values[column];
-    const letter = block.letters[row][column];
-    return `${rowValue} et ${columnValue}, lettre ${letter} : ${CELL_LABELS[state]}`;
+  protected label(rowValue: string, columnValue: string, state: ZebraCell, letter: string): string {
+    const letterDescription = letter ? `, lettre ${letter}` : '';
+    return `${rowValue} et ${columnValue}${letterDescription} : ${CELL_LABELS[state]}`;
   }
 
   private save(marks: ZebraMarks): void {

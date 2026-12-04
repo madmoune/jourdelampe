@@ -12,9 +12,11 @@ import { GameStore } from '../../riddles/game-store';
 import { ParticipantStore } from '../../riddles/participant-store';
 
 // Chaque chiffre indique le nombre de lettres de la case.
-const LAYOUT = ['....2..', '3111211', '1...1..', '1...1..', '21112..', '1...1..'];
+const LAYOUT = ['....1..', '....1..', '3111211', '1...1..', '1...1..', '21112..', '1...1..'];
 const WIDTH = LAYOUT[0].length;
-const STORAGE_PREFIX = 'jdl-junior-meta-v1:';
+const TOP_CLUE_START = 4;
+const STORAGE_PREFIX = 'jdl-junior-meta-v2:';
+const LEGACY_STORAGE_PREFIX = 'jdl-junior-meta-v1:';
 const CAPACITIES = Array.from(LAYOUT.join(''), (cell) => (cell === '.' ? 0 : Number(cell)));
 
 type Direction = readonly [row: number, column: number];
@@ -36,25 +38,25 @@ function neighbor(index: number, rowOffset: number, columnOffset: number): numbe
 
 const CLUES = [
   {
-    start: 4,
+    start: TOP_CLUE_START,
     number: 1,
     direction: DOWN,
     text: 'Cartouches et autres projectiles utilisés pour tirer.',
   },
   {
-    start: WIDTH,
+    start: 2 * WIDTH,
     number: 2,
     direction: ACROSS,
     text: 'Personne qui répare les chaussures.',
   },
   {
-    start: WIDTH,
+    start: 2 * WIDTH,
     number: 2,
     direction: DOWN,
     text: 'Rebord horizontal qui dépasse en haut d’un mur.',
   },
   {
-    start: 4 * WIDTH,
+    start: 5 * WIDTH,
     number: 3,
     direction: ACROSS,
     text: 'Petit morceau de tissu pour faire la poussière.',
@@ -198,7 +200,20 @@ export class MetaGrid {
 
   private restore(key: string): string[] {
     try {
-      const saved: unknown = JSON.parse(this.browser?.localStorage.getItem(key) ?? 'null');
+      const storage = this.browser?.localStorage;
+      let saved: unknown = JSON.parse(storage?.getItem(key) ?? 'null');
+      if (saved === null) {
+        const legacyKey = LEGACY_STORAGE_PREFIX + key.slice(STORAGE_PREFIX.length);
+        const legacy: unknown = JSON.parse(storage?.getItem(legacyKey) ?? 'null');
+        if (Array.isArray(legacy) && legacy.length === CAPACITIES.length - WIDTH) {
+          // L’ancienne première case contenait les deux lettres des nouvelles cases.
+          const firstLetters = cellLetters(legacy[TOP_CLUE_START], 2);
+          const shifted = [...Array<string>(WIDTH).fill(''), ...legacy];
+          shifted[TOP_CLUE_START] = firstLetters.charAt(0);
+          shifted[TOP_CLUE_START + WIDTH] = firstLetters.charAt(1);
+          saved = shifted;
+        }
+      }
       if (Array.isArray(saved)) {
         return CAPACITIES.map((capacity, index) => cellLetters(saved[index], capacity));
       }

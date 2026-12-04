@@ -64,7 +64,7 @@ export class RiddleReplies {
       return 'Vérifie l’ordre de lecture des croisements, puis réessaie.';
     }
     if (submission?.riddleId === JUNIOR_ZEBRA_ID) {
-      return 'Ce mot n’est pas au menu! Relis les lettres cochées dans l’ordre des lignes.';
+      return 'Ce mot n’est pas au menu!';
     }
     if (submission?.riddleId === META_ID && normalizeAnswer(submission.answer) === '2000') {
       return 'Qui 2000?';

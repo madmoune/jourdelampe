@@ -87,13 +87,13 @@ export interface ZebraBlock {
   readonly letters: readonly [string, string, string, string];
 }
 
-// L’ordre des blocs et de leurs lignes détermine la lecture des lettres cochées.
+// Les lettres cochées sont lues de gauche à droite sur chaque ligne du tableau.
 export const ZEBRA_BLOCKS: readonly ZebraBlock[] = [
-  { row: 'name', column: 'food', letters: ['GNLP', 'MPTE', 'MFVH', 'AODF'] },
-  { row: 'name', column: 'dish', letters: ['AVTI', 'NSDM', 'UNGE', 'CPLD'] },
-  { row: 'name', column: 'drink', letters: ['SPFR', 'HEUG', 'GETO', 'ELVS'] },
-  { row: 'drink', column: 'food', letters: ['LSRG', 'VPHT', 'CAPD', 'ECOL'] },
-  { row: 'drink', column: 'dish', letters: ['RFGE', 'SDAG', 'ENIO', 'VMNC'] },
+  { row: 'name', column: 'food', letters: ['GNLP', 'MPTO', 'EFVH', 'AEDF'] },
+  { row: 'name', column: 'dish', letters: ['AVEI', 'NTDM', 'UNGC', 'TPLD'] },
+  { row: 'name', column: 'drink', letters: ['SPFM', 'HSUG', 'GERO', 'ELVS'] },
+  { row: 'drink', column: 'food', letters: ['LSRG', 'VPHC', 'RAPD', 'ECOL'] },
+  { row: 'drink', column: 'dish', letters: ['TFGE', 'SOAG', 'ENID', 'VMNC'] },
   { row: 'dish', column: 'food', letters: ['ANHS', 'MUNI', 'CIEO', 'REAT'] },
 ];
 

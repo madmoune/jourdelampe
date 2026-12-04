@@ -30,7 +30,7 @@ export const JUNIOR_RIDDLE_PAGES = {
   },
   [JUNIOR_META_ID]: {
     path: `${JUNIOR_RIDDLE_LIST_PATH}/hommage-a-mon-pere`,
-    title: 'Hommage à mon père (méta)',
+    title: 'Casquette',
   },
 } as const;
 

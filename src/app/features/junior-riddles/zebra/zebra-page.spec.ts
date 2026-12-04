@@ -115,30 +115,33 @@ describe('Zebra en sauce', () => {
       [...page.querySelectorAll('.cell.yes .cell-letter')].map((cell) => cell.textContent).join('');
     const cells = [...page.querySelectorAll<HTMLButtonElement>('.cell button')];
     expect(page.querySelector('h1')?.textContent).toBe('Zebra en sauce');
-    const blocks = [...page.querySelectorAll<HTMLTableElement>('table.grid-block')];
-    expect(blocks.map((block) => block.caption?.textContent.trim())).toEqual([
-      'Bloc 1. Nom et nourriture',
-      'Bloc 2. Nom et vaisselle',
-      'Bloc 3. Nom et breuvage',
-      'Bloc 4. Breuvage et nourriture',
-      'Bloc 5. Breuvage et vaisselle',
-      'Bloc 6. Vaisselle et nourriture',
+    const tables = page.querySelectorAll<HTMLTableElement>('table');
+    expect(tables).toHaveLength(1);
+    expect([...tables[0].tBodies].map((group) => group.querySelectorAll('.cell').length)).toEqual([
+      48, 32, 16,
     ]);
-    expect(blocks.every((block) => block.querySelectorAll('.cell button').length === 16)).toBe(true);
     expect(cells).toHaveLength(96);
     expect(cells.every((cell) => /^[A-Z]$/u.test(cell.textContent.trim()))).toBe(true);
     expect(letters()).toBe('');
 
     const [first, second] = cells;
     const firstLetter = first.querySelector('.cell-letter')!.textContent;
+    const secondLetter = second.querySelector('.cell-letter')!.textContent;
     first.click();
     harness.detectChanges();
     expect(first.getAttribute('aria-pressed')).toBe('true');
+    expect(first.querySelector('.cell-letter')?.textContent).toBe(firstLetter);
     expect(second.disabled).toBe(true);
+    expect(second.querySelector('.cell-letter')).toBeNull();
+    expect(second.getAttribute('aria-label')).not.toContain(', lettre');
     first.click();
     harness.detectChanges();
     expect(first.getAttribute('aria-label')).toContain('barrée');
+    expect(first.getAttribute('aria-label')).not.toContain(', lettre');
+    expect(first.querySelector('.cell-letter')).toBeNull();
+    expect(first.querySelector('.cell-mark')?.textContent).toBe('×');
     expect(second.disabled).toBe(false);
+    expect(second.querySelector('.cell-letter')?.textContent).toBe(secondLetter);
     first.click();
     harness.detectChanges();
     expect(first.getAttribute('aria-label')).toContain('à déterminer');
@@ -155,7 +158,7 @@ describe('Zebra en sauce', () => {
       }
     }
     harness.detectChanges();
-    expect(page.querySelector('.grid-success')?.textContent).toContain('Grille validée');
+    expect(page.querySelector('.grid-success')?.textContent.trim()).toBe('Grille validée');
     expect(letters()).toBe('LEMOTSECRETESTCORDONNIER');
 
     round.set({ id: 'two' });

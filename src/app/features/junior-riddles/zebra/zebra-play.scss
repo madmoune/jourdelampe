@@ -26,10 +26,6 @@ p {
   margin: 8px 0 0;
 }
 
-.clues {
-  flex: 0 0 clamp(16rem, 24vw, 22rem);
-}
-
 ol {
   margin: 0;
   padding-left: 1.5em;
@@ -46,12 +42,6 @@ li + li {
 li::marker {
   color: #d9eb9e;
   font-weight: 700;
-}
-
-@media (max-width: 1120px) {
-  .clues {
-    flex: none;
-  }
 }
 
 @media (max-width: 600px) {
