@@ -12,7 +12,7 @@ import { GameStore } from '../../riddles/game-store';
 import { ParticipantStore } from '../../riddles/participant-store';
 
 // Chaque chiffre indique le nombre de lettres de la case.
-const LAYOUT = ['....2..', '3111211', '1...1..', '1...1..', '21112..', '1......'];
+const LAYOUT = ['....2..', '3111211', '1...1..', '1...1..', '21112..', '1...1..'];
 const WIDTH = LAYOUT[0].length;
 const STORAGE_PREFIX = 'jdl-junior-meta-v1:';
 const CAPACITIES = Array.from(LAYOUT.join(''), (cell) => (cell === '.' ? 0 : Number(cell)));
@@ -39,7 +39,7 @@ const CLUES = [
     start: 4,
     number: 1,
     direction: DOWN,
-    text: 'Conséquence imposée à la suite d’une bêtise.',
+    text: 'Cartouches et autres projectiles utilisés pour tirer.',
   },
   {
     start: WIDTH,

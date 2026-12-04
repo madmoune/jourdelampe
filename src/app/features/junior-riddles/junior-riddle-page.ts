@@ -8,7 +8,7 @@ import {
   input,
   TemplateRef,
 } from '@angular/core';
-import { Router, RouterLink } from '@angular/router';
+import { RouterLink } from '@angular/router';
 import { GameStore } from '../riddles/game-store';
 import { ParticipantStore } from '../riddles/participant-store';
 import { RiddleAnswer } from '../riddles/riddle-answer';
@@ -38,5 +38,4 @@ export class JuniorRiddlePage {
     (inject(RIDDLE_PREVIEW) ? RIDDLE_PREVIEW_PATH : '') + JUNIOR_RIDDLE_LIST_PATH;
   protected readonly participants = inject(ParticipantStore);
   protected readonly game = inject(GameStore);
-  protected readonly router = inject(Router);
 }

@@ -7,7 +7,10 @@ import {
   FOURCHETTE_ID,
   JUNIOR_CAVALIER_FOU_ID,
   JUNIOR_META_ID,
+  JUNIOR_PIGPEN_ID,
+  JUNIOR_SUDOKU_ID,
   JUNIOR_RIDDLES_PATH,
+  JUNIOR_ZEBRA_ID,
   MANCHETTES_ID,
   MATCHMAKER_ID,
   META_ID,
@@ -71,16 +74,24 @@ const riddleRoutes: Routes = [
     pathMatch: 'full',
     redirectTo: JUNIOR_RIDDLE_PAGES[JUNIOR_CAVALIER_FOU_ID].path.slice(1),
   },
-  juniorPuzzleRoute(PIGPEN_ID, () =>
+  {
+    path: `${JUNIOR_RIDDLES_PATH.slice(1)}/crossword-demineur`,
+    pathMatch: 'full',
+    redirectTo: JUNIOR_RIDDLE_PAGES[JUNIOR_ZEBRA_ID].path.slice(1),
+  },
+  {
+    path: `${JUNIOR_RIDDLES_PATH.slice(1)}/zebra-pretzel`,
+    pathMatch: 'full',
+    redirectTo: JUNIOR_RIDDLE_PAGES[JUNIOR_ZEBRA_ID].path.slice(1),
+  },
+  juniorPuzzleRoute(JUNIOR_PIGPEN_ID, () =>
     import('./features/junior-riddles/pigpen/pigpen-page').then((module) => module.PigpenPage),
   ),
-  juniorPuzzleRoute(SUDOKU_ID, () =>
+  juniorPuzzleRoute(JUNIOR_SUDOKU_ID, () =>
     import('./features/junior-riddles/sudoku/sudoku-page').then((module) => module.SudokuPage),
   ),
-  juniorPuzzleRoute(MANCHETTES_ID, () =>
-    import('./features/junior-riddles/manchettes/manchettes-page').then(
-      (module) => module.ManchettesPage,
-    ),
+  juniorPuzzleRoute(JUNIOR_ZEBRA_ID, () =>
+    import('./features/junior-riddles/zebra/zebra-page').then((module) => module.JuniorZebraPage),
   ),
   juniorPuzzleRoute(JUNIOR_META_ID, () =>
     import('./features/junior-riddles/meta/meta-page').then((module) => module.MetaPage),

@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { JuniorRiddlePage } from '../junior-riddle-page';
-import { PIGPEN_ID } from '../../riddles/riddle-pages';
+import { JUNIOR_PIGPEN_ID } from '../../riddles/riddle-pages';
 import { PigpenPlay } from './pigpen-play';
 
 @Component({
@@ -9,7 +9,7 @@ import { PigpenPlay } from './pigpen-play';
   template: `
     <app-junior-riddle-page
       [riddleId]="riddleId"
-      flavorText="C’est nono, les cochons."
+      flavorText="Résous les sept nonogrammes pour révéler le mot final."
       answerLabel="Réponse (7 lettres)"
     >
       <ng-template>
@@ -20,7 +20,7 @@ import { PigpenPlay } from './pigpen-play';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class PigpenPage {
-  protected readonly riddleId = PIGPEN_ID;
+  protected readonly riddleId = JUNIOR_PIGPEN_ID;
 }
 
 

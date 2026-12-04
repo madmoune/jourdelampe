@@ -16,16 +16,6 @@
           <p class="flavor-text">{{ flavor }}</p>
         }
       </div>
-      <a
-        class="cheatsheet-link"
-        routerLink="/cheatsheet"
-        [queryParams]="{ retour: router.url }"
-        target="_blank"
-        rel="noopener"
-        aria-label="Consulter la cheatsheet (nouvel onglet)"
-      >
-        Consulter la cheatsheet <span aria-hidden="true">↗</span>
-      </a>
       @if (accessNotice(); as notice) {
         <p class="access-notice" role="status">{{ notice }}</p>
       } @else if (participants.loading()) {

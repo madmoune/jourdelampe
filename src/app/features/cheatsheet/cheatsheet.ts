@@ -2,17 +2,11 @@ import { DOCUMENT } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { SemaphoreAlphabet } from '../../shared/semaphore-alphabet/semaphore-alphabet';
 import { isRiddlePath, RIDDLE_LIST_PATH } from '../riddles/riddle-pages';
 import { RIDDLE_PREVIEW_PATH } from '../riddles/riddle-release';
 
-type SemaphorePosition = 'up' | 'high' | 'out' | 'low' | 'down' | 'across-high' | 'across-low';
-type SemaphoreSide = 'left' | 'right';
-
-interface SemaphoreSignal {
-  readonly letter: string;
-  readonly left: SemaphorePosition;
-  readonly right: SemaphorePosition;
-}
+export { SEMAPHORE_SIGNALS } from '../../shared/semaphore-alphabet/semaphore-alphabet';
 
 interface CodeEntry {
   readonly letter: string;
@@ -211,37 +205,6 @@ export const PIGPEN_GRIDS: readonly PigpenGrid[] = [
   { label: 'W–Z', shape: 'cross', cells: PIGPEN_CODES.slice(22) },
 ];
 
-const POSITION_NAMES: Record<SemaphorePosition, string> = {
-  up: 'haut',
-  high: 'haut extérieur',
-  out: 'horizontal extérieur',
-  low: 'bas extérieur',
-  down: 'bas',
-  'across-high': 'haut intérieur',
-  'across-low': 'bas intérieur',
-};
-
-const ARM_ANGLES: Record<SemaphoreSide, Record<SemaphorePosition, number>> = {
-  left: {
-    up: -90,
-    high: -135,
-    out: 180,
-    low: 135,
-    down: 90,
-    'across-high': -45,
-    'across-low': 45,
-  },
-  right: {
-    up: -90,
-    high: -45,
-    out: 0,
-    low: 45,
-    down: 90,
-    'across-high': -135,
-    'across-low': 135,
-  },
-};
-
 const REFERENCE_SECTIONS = [
   { id: 'hunt-rules', label: 'Les bases' },
   { id: 'codes', label: 'Codes' },
@@ -249,41 +212,6 @@ const REFERENCE_SECTIONS = [
   { id: 'nonograms', label: 'Nonogrammes' },
   { id: 'sudoku', label: 'Sudoku' },
   { id: 'minesweeper', label: 'Démineur' },
-];
-
-const signal = (
-  letter: string,
-  left: SemaphorePosition,
-  right: SemaphorePosition,
-): SemaphoreSignal => ({ letter, left, right });
-
-export const SEMAPHORE_SIGNALS: readonly SemaphoreSignal[] = [
-  signal('A', 'down', 'low'),
-  signal('B', 'down', 'out'),
-  signal('C', 'down', 'high'),
-  signal('D', 'down', 'up'),
-  signal('E', 'high', 'down'),
-  signal('F', 'out', 'down'),
-  signal('G', 'low', 'down'),
-  signal('H', 'across-low', 'out'),
-  signal('I', 'across-low', 'high'),
-  signal('J', 'out', 'up'),
-  signal('K', 'up', 'low'),
-  signal('L', 'high', 'low'),
-  signal('M', 'out', 'low'),
-  signal('N', 'low', 'low'),
-  signal('O', 'across-high', 'out'),
-  signal('P', 'up', 'out'),
-  signal('Q', 'high', 'out'),
-  signal('R', 'out', 'out'),
-  signal('S', 'low', 'out'),
-  signal('T', 'up', 'high'),
-  signal('U', 'high', 'high'),
-  signal('V', 'low', 'up'),
-  signal('W', 'out', 'across-high'),
-  signal('X', 'low', 'across-high'),
-  signal('Y', 'out', 'high'),
-  signal('Z', 'out', 'across-low'),
 ];
 
 export function resolveCheatsheetBackLink(
@@ -316,7 +244,7 @@ export function resolveCheatsheetBackLink(
 
 @Component({
   selector: 'app-cheatsheet',
-  imports: [RouterLink],
+  imports: [RouterLink, SemaphoreAlphabet],
   templateUrl: './cheatsheet.html',
   styleUrls: ['../riddles/riddle-layout.scss', './cheatsheet.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -338,7 +266,6 @@ export class Cheatsheet {
   protected readonly binaryCodes = BINARY_CODES;
   protected readonly caesarCodes = CAESAR_CODES;
   protected readonly pigpenGrids = PIGPEN_GRIDS;
-  protected readonly signals = SEMAPHORE_SIGNALS;
   private readonly backPath = computed(() =>
     resolveCheatsheetBackLink(
       this.document.referrer,
@@ -352,12 +279,4 @@ export class Cheatsheet {
       ? 'Retour à l’énigme'
       : 'Retour aux énigmes',
   );
-
-  protected armAngle(position: SemaphorePosition, side: SemaphoreSide): string {
-    return `rotate(${ARM_ANGLES[side][position]}deg)`;
-  }
-
-  protected signalLabel(signalToRead: SemaphoreSignal): string {
-    return `${signalToRead.letter}. Bras gauche : ${POSITION_NAMES[signalToRead.left]}. Bras droit : ${POSITION_NAMES[signalToRead.right]}.`;
-  }
 }

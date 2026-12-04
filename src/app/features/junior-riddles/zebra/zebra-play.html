@@ -1,0 +1,23 @@
+<section class="zebra-guide" aria-labelledby="zebra-rules-title">
+  <h2 id="zebra-rules-title">Comment jouer</h2>
+  <p>
+    Chacun des quatre amis a un plat, un objet pour le manger et un breuvage. Chaque choix sert à
+    une seule personne. Sers-toi des indices pour cocher ce qui va ensemble dans les six blocs.
+  </p>
+  <p>
+    Clique une fois pour cocher une case (✓), une deuxième fois pour la barrer (×) et une troisième
+    fois pour l’effacer. Une coche bloque les autres cases de sa ligne et de sa colonne dans le même
+    bloc.
+  </p>
+</section>
+
+<app-junior-zebra-grid [storageKey]="storageKey()">
+  <section grid-sidebar class="clues" aria-labelledby="zebra-clues-title">
+    <h2 id="zebra-clues-title">Les indices</h2>
+    <ol>
+      @for (clue of clues; track clue.text) {
+        <li>{{ clue.text }}</li>
+      }
+    </ol>
+  </section>
+</app-junior-zebra-grid>

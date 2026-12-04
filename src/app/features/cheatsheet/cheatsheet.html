@@ -196,29 +196,7 @@
               Deux drapeaux orientés à différents angles représentent chaque lettre. Les figures
               sont vues de face. Le bras gauche du signaleur apparaît à droite sur le dessin.
             </p>
-            <div class="signal-grid">
-              @for (signal of signals; track signal.letter) {
-                <article class="signal-card" [attr.aria-labelledby]="'signal-' + signal.letter">
-                  <div class="signal-card-heading">
-                    <h4 [id]="'signal-' + signal.letter">{{ signal.letter }}</h4>
-                  </div>
-                  <div class="semaphore-pose" role="img" [attr.aria-label]="signalLabel(signal)">
-                    <span class="pose-head" aria-hidden="true"></span>
-                    <span class="pose-body" aria-hidden="true"></span>
-                    <span
-                      class="pose-arm pose-arm-left"
-                      aria-hidden="true"
-                      [style.transform]="armAngle(signal.right, 'left')"
-                    ></span>
-                    <span
-                      class="pose-arm pose-arm-right"
-                      aria-hidden="true"
-                      [style.transform]="armAngle(signal.left, 'right')"
-                    ></span>
-                  </div>
-                </article>
-              }
-            </div>
+            <app-semaphore-alphabet />
           </article>
         </div>
       </section>

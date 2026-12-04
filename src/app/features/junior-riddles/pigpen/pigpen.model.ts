@@ -1,39 +1,39 @@
-export type CellMark = '' | 'pig' | 'cross';
+export type CellMark = '' | 'filled' | 'cross';
 
 export interface Nonogram {
   readonly rows: readonly (readonly number[])[];
   readonly columns: readonly (readonly number[])[];
 }
 
-export const PEN_SIZE = 7;
+export const PEN_SIZE = 5;
 export const PIGPEN_PUZZLES: readonly Nonogram[] = [
   {
-    rows: [[7], [1], [1], [1, 1], [1], [1], [1]],
-    columns: [[7], [1], [1], [1, 1], [1], [1], [1]],
+    rows: [[4], [1], [1], [1], [4]],
+    columns: [[3], [1, 1], [1, 1], [1, 1], [1, 1]],
   },
   {
-    rows: [[2], [3], [2], [2], [2], [3], [2]],
-    columns: [[], [1], [5], [2, 2], [2, 2], [1, 1], []],
+    rows: [[1, 1], [1, 1], [5], [1, 1], [1, 1]],
+    columns: [[5], [1], [1], [1], [5]],
   },
   {
-    rows: [[7], [1], [1], [1], [1], [1], [1]],
-    columns: [[1], [1], [1], [1], [1], [1], [7]],
+    rows: [[5], [1], [1], [1], [5]],
+    columns: [[1, 1], [1, 1], [5], [1, 1], [1, 1]],
   },
   {
-    rows: [[], [5], [1], [1, 1], [1], [1], []],
-    columns: [[], [5], [1], [1, 1], [1], [1], []],
+    rows: [[5], [1], [4], [1], [1]],
+    columns: [[5], [1, 1], [1, 1], [1, 1], [1]],
   },
   {
-    rows: [[1], [1], [1], [1], [1], [1], [7]],
-    columns: [[1], [1], [1], [1], [1], [1], [7]],
+    rows: [[5], [1], [3], [1], [1]],
+    columns: [[5], [1, 1], [1, 1], [1], [1]],
   },
   {
-    rows: [[2], [3], [2], [2], [2], [3], [2]],
-    columns: [[], [1, 1], [2, 2], [2, 2], [5], [1], []],
+    rows: [[3], [2, 2], [1, 1], [2, 2], [3]],
+    columns: [[3], [2, 2], [1, 1], [2, 2], [3]],
   },
   {
-    rows: [[], [1, 1], [2, 2], [2, 2], [5], [1], []],
-    columns: [[2], [3], [2], [2], [2], [3], [2]],
+    rows: [[1, 1], [2, 1], [1, 1, 1], [1, 2], [1, 1]],
+    columns: [[5], [1], [1], [1], [5]],
   },
 ];
 
@@ -52,7 +52,7 @@ export function runLengths(filled: readonly boolean[]): number[] {
 }
 
 export function matchesClues(marks: readonly CellMark[], puzzle: Nonogram): boolean {
-  const filled = (row: number, column: number) => marks[row * PEN_SIZE + column] === 'pig';
+  const filled = (row: number, column: number) => marks[row * PEN_SIZE + column] === 'filled';
   const lineMatches = (line: readonly boolean[], clues: readonly number[]) =>
     runLengths(line).join() === clues.join();
   return (

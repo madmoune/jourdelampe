@@ -1,0 +1,62 @@
+:host {
+  display: block;
+}
+
+.zebra-guide,
+.clues {
+  padding: 16px 20px;
+  border: 1px solid var(--puzzle-border, #78628e);
+  background: #2c2039;
+}
+
+.zebra-guide {
+  max-width: 76ch;
+  margin-bottom: 24px;
+}
+
+h2 {
+  margin: 0 0 8px;
+  color: var(--puzzle-title, #efdfbd);
+  font:
+    24px/1.2 Georgia,
+    serif;
+}
+
+p {
+  margin: 8px 0 0;
+}
+
+.clues {
+  flex: 0 0 clamp(16rem, 24vw, 22rem);
+}
+
+ol {
+  margin: 0;
+  padding-left: 1.5em;
+}
+
+li {
+  padding-left: 0.25em;
+}
+
+li + li {
+  margin-top: 0.65em;
+}
+
+li::marker {
+  color: #d9eb9e;
+  font-weight: 700;
+}
+
+@media (max-width: 1120px) {
+  .clues {
+    flex: none;
+  }
+}
+
+@media (max-width: 600px) {
+  .zebra-guide,
+  .clues {
+    padding-inline: 14px;
+  }
+}

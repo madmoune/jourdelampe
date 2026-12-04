@@ -1,3 +1,18 @@
+<section class="sudoku-rules" id="sudoku-guide" aria-labelledby="sudoku-guide-title">
+  <h2 id="sudoku-guide-title">Comment jouer au sudoku?</h2>
+  <p>Remplis les cases vides avec les chiffres de 1 à 9.</p>
+  <ul>
+    <li>Chaque ligne doit contenir les chiffres de 1 à 9, une seule fois chacun.</li>
+    <li>Chaque colonne doit contenir les chiffres de 1 à 9, une seule fois chacun.</li>
+    <li>Chaque bloc de 3 × 3 cases doit contenir les chiffres de 1 à 9, une seule fois chacun.</li>
+  </ul>
+  <p>
+    Quand la grille est remplie, repère dans chaque bloc les deux chiffres indiqués sur les
+    drapeaux. Dans l’alphabet sémaphore ci-dessous, trouve la lettre dont les drapeaux sont aux
+    mêmes positions. Lis les neuf lettres de gauche à droite, du haut vers le bas.
+  </p>
+</section>
+
 <div class="vigie" (window:keydown)="toggleNotesFromHotkey($event)">
   <section class="sudoku" aria-labelledby="sudoku-title">
     <h2 id="sudoku-title">Sudoku</h2>
@@ -23,7 +38,7 @@
       <span class="notes-shortcut">Touche <kbd>+</kbd></span>
     </div>
 
-    <table aria-labelledby="sudoku-title">
+    <table aria-labelledby="sudoku-title" aria-describedby="sudoku-guide">
       <tbody>
         @for (row of positions; track row) {
           <tr>
@@ -107,5 +122,10 @@
     </ol>
   </section>
 </div>
+
+<section class="semaphore-guide" aria-labelledby="semaphore-guide-title">
+  <h2 id="semaphore-guide-title">Alphabet sémaphore</h2>
+  <app-semaphore-alphabet />
+</section>
 
 

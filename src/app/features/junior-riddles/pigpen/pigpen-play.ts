@@ -12,8 +12,8 @@ import { GameStore } from '../../riddles/game-store';
 import { ParticipantStore } from '../../riddles/participant-store';
 import { CellMark, matchesClues, PEN_SIZE, PIGPEN_PUZZLES } from './pigpen.model';
 
-const NEXT_MARK: Record<CellMark, CellMark> = { '': 'pig', pig: 'cross', cross: '' };
-const MARK_LABEL: Record<CellMark, string> = { '': 'vide', pig: 'cochon', cross: 'barrée' };
+const NEXT_MARK: Record<CellMark, CellMark> = { '': 'filled', filled: 'cross', cross: '' };
+const MARK_LABEL: Record<CellMark, string> = { '': 'vide', filled: 'remplie', cross: 'barrée' };
 
 @Component({
   selector: 'app-junior-pigpen-play',
@@ -28,9 +28,18 @@ export class PigpenPlay {
   private readonly game = inject(GameStore);
   protected readonly size = PEN_SIZE;
   protected readonly puzzles = PIGPEN_PUZZLES;
+  protected readonly exampleRows = [[1, 1], [5], [1, 1], [5], [1, 1]];
+  protected readonly exampleColumns = this.exampleRows;
+  protected readonly exampleGrid = [
+    [false, true, false, true, false],
+    [true, true, true, true, true],
+    [false, true, false, true, false],
+    [true, true, true, true, true],
+    [false, true, false, true, false],
+  ];
   private readonly progressKey = computed(
     () =>
-      `jdl-pigpen-v1:${this.participants.participant()?.id ?? 'anonymous'}:${this.game.round()?.id ?? 'preview'}`,
+      `jdl-junior-pigpen-v2:${this.participants.participant()?.id ?? 'anonymous'}:${this.game.round()?.id ?? 'preview'}`,
   );
   protected readonly boards = linkedSignal({
     source: this.progressKey,
@@ -105,7 +114,7 @@ export class PigpenPlay {
           (board) =>
             Array.isArray(board) &&
             board.length === this.size ** 2 &&
-            board.every((mark) => mark === '' || mark === 'pig' || mark === 'cross'),
+            board.every((mark) => mark === '' || mark === 'filled' || mark === 'cross'),
         )
       )
         return stored;

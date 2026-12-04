@@ -2,6 +2,39 @@
   display: block;
 }
 
+.sudoku-rules,
+.semaphore-guide {
+  max-width: 920px;
+  padding: clamp(16px, 3vw, 24px);
+  border: 1px solid #78628e;
+  background: #23192f;
+}
+
+.sudoku-rules {
+  margin-bottom: clamp(18px, 4vw, 38px);
+}
+
+.sudoku-rules h2,
+.semaphore-guide h2 {
+  margin-bottom: 12px;
+}
+
+.sudoku-rules p,
+.sudoku-rules li {
+  max-width: 78ch;
+  font-size: 16px;
+}
+
+.sudoku-rules ul {
+  margin: 0 0 14px;
+  padding-left: 1.35rem;
+  color: #d5c7df;
+}
+
+.sudoku-rules li + li {
+  margin-top: 5px;
+}
+
 .vigie {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 460px));
@@ -257,6 +290,10 @@ input.notes {
   transform: rotate(4deg);
 }
 
+.semaphore-guide {
+  margin-top: clamp(18px, 4vw, 38px);
+}
+
 @media (max-width: 740px) {
   .vigie {
     grid-template-columns: minmax(0, 460px);
@@ -286,5 +323,3 @@ input.notes {
     display: none;
   }
 }
-
-

@@ -8,6 +8,7 @@ import {
   linkedSignal,
   signal,
 } from '@angular/core';
+import { SemaphoreAlphabet } from '../../../shared/semaphore-alphabet/semaphore-alphabet';
 import { GameStore } from '../../riddles/game-store';
 import { ParticipantStore } from '../../riddles/participant-store';
 import {
@@ -25,6 +26,7 @@ interface SudokuProgress {
 
 @Component({
   selector: 'app-junior-sudoku-play',
+  imports: [SemaphoreAlphabet],
   templateUrl: './sudoku-play.html',
   styleUrl: './sudoku-play.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -36,7 +38,7 @@ export class SudokuPlay {
   private readonly game = inject(GameStore);
   private readonly storageKey = computed(
     () =>
-      `jdl-sudoku-v1:${this.participants.participant()?.id ?? 'anonymous'}:${this.game.round()?.id ?? 'preview'}`,
+      `jdl-junior-sudoku-v1:${this.participants.participant()?.id ?? 'anonymous'}:${this.game.round()?.id ?? 'preview'}`,
   );
   protected readonly size = SUDOKU_SIZE;
   protected readonly boxSize = BOX_SIZE;

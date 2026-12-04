@@ -70,13 +70,13 @@ describe('méta du parcours junior', () => {
     expect(initialClues[0]).toContain('Personne qui répare les chaussures.');
     const board = page.querySelector<HTMLElement>('.board')!;
     const fields = [...board.querySelectorAll('input')];
-    expect(fields).toHaveLength(18);
+    expect(fields).toHaveLength(19);
     expect(fields.every((input) => input.value === '')).toBe(true);
     expect(board.style.getPropertyValue('--columns')).toBe('7');
     expect(clues.map((clue) => clue.querySelector('.clue-length')?.textContent?.trim())).toEqual([
       '(10 lettres)',
       '(7 lettres)',
-      '(8 lettres)',
+      '(9 lettres)',
       '(8 lettres)',
     ]);
 
@@ -89,7 +89,7 @@ describe('méta du parcours junior', () => {
 
     clues[2].click();
     expect(document.activeElement?.id).toBe('meta-cell-4');
-    fill(4, 'PU');
+    fill(4, 'MU');
     expect(document.activeElement?.id).toBe('meta-cell-11');
     fill(11, 'NI');
     expect(document.activeElement?.id).toBe('meta-cell-18');
@@ -110,6 +110,7 @@ describe('méta du parcours junior', () => {
       [31, 'F'],
       [32, 'ON'],
       [35, 'E'],
+      [39, 'S'],
     ] as const) {
       fill(index, value);
     }

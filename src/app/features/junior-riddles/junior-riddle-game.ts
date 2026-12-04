@@ -6,9 +6,9 @@ import { PlayerProgress } from '../riddles/player-progress';
 import {
   JUNIOR_CAVALIER_FOU_ID,
   JUNIOR_META_ID,
-  MANCHETTES_ID,
-  PIGPEN_ID,
-  SUDOKU_ID,
+  JUNIOR_PIGPEN_ID,
+  JUNIOR_SUDOKU_ID,
+  JUNIOR_ZEBRA_ID,
 } from '../riddles/riddle-pages';
 import { RIDDLE_PREVIEW, RIDDLE_PREVIEW_PATH } from '../riddles/riddle-release';
 import { RiddleResults } from '../riddles/riddle-results';
@@ -25,22 +25,21 @@ const PREVIEW_RIDDLES = [
     order: 0,
   },
   {
-    id: PIGPEN_ID,
-    title: JUNIOR_RIDDLE_PAGES[PIGPEN_ID].title,
-    prompt:
-      'Sept enclos à remplir. Aperçu des grilles; la réponse finale n’est pas encore configurée.',
+    id: JUNIOR_PIGPEN_ID,
+    title: JUNIOR_RIDDLE_PAGES[JUNIOR_PIGPEN_ID].title,
+    prompt: 'Sept nonogrammes à remplir pour révéler le mot final.',
     order: 1,
   },
   {
-    id: SUDOKU_ID,
-    title: JUNIOR_RIDDLE_PAGES[SUDOKU_ID].title,
+    id: JUNIOR_SUDOKU_ID,
+    title: JUNIOR_RIDDLE_PAGES[JUNIOR_SUDOKU_ID].title,
     prompt: 'Un sudoku et neuf poses à déchiffrer. Aperçu du dossier.',
     order: 2,
   },
   {
-    id: MANCHETTES_ID,
-    title: JUNIOR_RIDDLE_PAGES[MANCHETTES_ID].title,
-    prompt: 'Des mots croisés et un terrain miné. Aperçu du dossier.',
+    id: JUNIOR_ZEBRA_ID,
+    title: JUNIOR_RIDDLE_PAGES[JUNIOR_ZEBRA_ID].title,
+    prompt: 'Les repas de la cantine se mélangent. Retrouve qui a mangé quoi.',
     order: 3,
   },
 ];

@@ -7,8 +7,46 @@
       {{ completedCount() }} / {{ puzzles.length }} enclos validés
     </p>
   </header>
+  <section class="nonogram-rules" aria-labelledby="nonogram-rules-title">
+    <h3 id="nonogram-rules-title">Comment fonctionne un nonogramme?</h3>
+    <p>
+      Les nombres au-dessus indiquent les cases à remplir dans chaque colonne. Ceux à gauche
+      indiquent les cases à remplir dans chaque ligne.
+    </p>
+    <p>
+      Chaque nombre représente un groupe de cases remplies qui se suivent. Quand il y a plusieurs
+      nombres, les groupes sont séparés par au moins une case vide.
+    </p>
+    <p>
+      Clique une fois pour remplir une case, une deuxième fois pour la barrer et une troisième fois
+      pour la vider. Les croix t’aident à repérer les cases qui restent vides.
+    </p>
+    <figure class="nonogram-example">
+      <figcaption>Exemple de nonogramme complété</figcaption>
+      <div
+        class="nonogram-example-grid"
+        role="img"
+        aria-label="Exemple complété avec des cases remplies en forme de croix"
+      >
+        <span class="example-corner" aria-hidden="true"></span>
+        @for (clues of exampleColumns; track $index) {
+          <span class="example-column-clue" aria-hidden="true">
+            @for (clue of clues; track $index) {
+              <span>{{ clue }}</span>
+            }
+          </span>
+        }
+        @for (clues of exampleRows; track $index; let row = $index) {
+          <span class="example-row-clue" aria-hidden="true">{{ clues.join(' ') }}</span>
+          @for (filled of exampleGrid[row]; track $index) {
+            <span class="example-cell" [class.filled]="filled" aria-hidden="true"></span>
+          }
+        }
+      </div>
+    </figure>
+  </section>
   <ul class="mark-guide" aria-label="Commandes des cases">
-    <li>Sélectionne une case pour alterner entre cochon, case barrée et case vide.</li>
+    <li>Sélectionne une case pour alterner entre case colorée, case barrée et case vide.</li>
     <li class="mouse-hint">Le clic droit barre ou libère une case directement.</li>
   </ul>
 
@@ -51,7 +89,7 @@
                         type="button"
                         class="cell"
                         [id]="'pen-' + pen + '-cell-' + index"
-                        [class.pig]="mark === 'pig'"
+                        [class.filled]="mark === 'filled'"
                         [class.cross]="mark === 'cross'"
                         [attr.aria-label]="cellLabel(pen, row, column)"
                         [attr.tabindex]="focused()[pen] === index ? 0 : -1"
@@ -60,25 +98,8 @@
                         (focus)="focusCell(pen, index)"
                         (keydown)="moveFocus($event, pen, row, column)"
                       >
-                        @switch (mark) {
-                          @case ('pig') {
-                            <svg class="pig-face" viewBox="0 0 32 32" aria-hidden="true">
-                              <path
-                                d="M7 14C4 10 4 5 7 5c3 0 5 2 6 4h6c1-2 3-4 6-4 3 0 3 5 0 9 1 2 2 4 2 6 0 6-5 9-11 9S5 26 5 20c0-2 1-4 2-6Z"
-                                fill="#ffd1db"
-                                stroke="#632638"
-                                stroke-width="1.4"
-                              />
-                              <circle cx="11" cy="16" r="1.3" fill="#632638" />
-                              <circle cx="21" cy="16" r="1.3" fill="#632638" />
-                              <ellipse cx="16" cy="21.5" rx="6.2" ry="4" fill="#f38da5" />
-                              <circle cx="14" cy="21.5" r="0.95" fill="#632638" />
-                              <circle cx="18" cy="21.5" r="0.95" fill="#632638" />
-                            </svg>
-                          }
-                          @case ('cross') {
-                            <span aria-hidden="true">×</span>
-                          }
+                        @if (mark === 'cross') {
+                          <span aria-hidden="true">×</span>
                         }
                       </button>
                     </td>

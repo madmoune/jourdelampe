@@ -27,7 +27,7 @@ const puzzlePaths = [
   '/enigmes-juniors/le-cavalier-fou',
   '/enigmes-juniors/la-porcherie',
   '/enigmes-juniors/sudoquoi',
-  '/enigmes-juniors/crossword-demineur',
+  '/enigmes-juniors/zebra-en-sauce',
   '/enigmes-juniors/hommage-a-mon-pere',
 ];
 
@@ -110,4 +110,14 @@ describe('ouverture publique et liens de prévisualisation', () => {
     await harness.navigateByUrl('/enigmes-juniors/la-fourchette', RouteProbe);
     expect(TestBed.inject(Router).url).toBe('/');
   });
+
+  it.each(['crossword-demineur', 'zebra-pretzel'])(
+    'redirige l’ancienne adresse junior %s vers Zebra en sauce dans le même aperçu',
+    async (slug) => {
+      const harness = await RouterTestingHarness.create();
+      const preview = await harness.navigateByUrl(`/apercu-ia/enigmes-juniors/${slug}`, RouteProbe);
+      expect(preview.preview).toBe(true);
+      expect(TestBed.inject(Router).url).toBe('/apercu-ia/enigmes-juniors/zebra-en-sauce');
+    },
+  );
 });

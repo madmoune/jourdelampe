@@ -1,0 +1,21 @@
+<ul class="signal-grid" role="list" aria-label="Alphabet sémaphore">
+  @for (signal of signals; track signal.letter) {
+    <li class="signal-card">
+      <span class="signal-letter" aria-hidden="true">{{ signal.letter }}</span>
+      <div class="semaphore-pose" role="img" [attr.aria-label]="signalLabel(signal)">
+        <span class="pose-head" aria-hidden="true"></span>
+        <span class="pose-body" aria-hidden="true"></span>
+        <span
+          class="pose-arm pose-arm-left"
+          aria-hidden="true"
+          [style.transform]="armAngle(signal.right, 'left')"
+        ></span>
+        <span
+          class="pose-arm pose-arm-right"
+          aria-hidden="true"
+          [style.transform]="armAngle(signal.left, 'right')"
+        ></span>
+      </div>
+    </li>
+  }
+</ul>

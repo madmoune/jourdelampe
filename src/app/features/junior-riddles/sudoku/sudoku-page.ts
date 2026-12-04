@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { JuniorRiddlePage } from '../junior-riddle-page';
-import { SUDOKU_ID } from '../../riddles/riddle-pages';
+import { JUNIOR_SUDOKU_ID } from '../../riddles/riddle-pages';
 import { SudokuPlay } from './sudoku-play';
 
 @Component({
@@ -10,7 +10,7 @@ import { SudokuPlay } from './sudoku-play';
     <app-junior-riddle-page
       [riddleId]="riddleId"
       flavorTextHtml="Quand on est dans de beaux <strong>draps</strong>, il ne faut pas y laisser sa <strong>peau</strong>."
-      answerLabel="Réponse (9 lettres)"
+      answerLabel="Mot final (9 lettres)"
     >
       <ng-template>
         <app-junior-sudoku-play />
@@ -20,7 +20,7 @@ import { SudokuPlay } from './sudoku-play';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class SudokuPage {
-  protected readonly riddleId = SUDOKU_ID;
+  protected readonly riddleId = JUNIOR_SUDOKU_ID;
 }
 
 

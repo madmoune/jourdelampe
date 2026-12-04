@@ -12,6 +12,9 @@ export const RIDDLE_LIST_PATH = '/enigmes';
 export const JUNIOR_RIDDLES_PATH = '/enigmes-juniors';
 export const META_ID = 'meta';
 export const JUNIOR_CAVALIER_FOU_ID = 'junior-cavalier-fou';
+export const JUNIOR_PIGPEN_ID = 'junior-pigpen';
+export const JUNIOR_SUDOKU_ID = 'junior-sudoku';
+export const JUNIOR_ZEBRA_ID = 'junior-zebra';
 export const JUNIOR_META_ID = 'junior-meta';
 export const RIDDLE_COUNT = 8;
 export const RIDDLE_PAGES = {
@@ -33,7 +36,14 @@ export const RIDDLE_PAGES = {
 } as const;
 
 export function isAdultRegularRiddle(id: string): boolean {
-  return id !== META_ID && id !== JUNIOR_META_ID && id !== JUNIOR_CAVALIER_FOU_ID;
+  return (
+    id !== META_ID &&
+    id !== JUNIOR_META_ID &&
+    id !== JUNIOR_CAVALIER_FOU_ID &&
+    id !== JUNIOR_PIGPEN_ID &&
+    id !== JUNIOR_SUDOKU_ID &&
+    id !== JUNIOR_ZEBRA_ID
+  );
 }
 
 export function riddlePage(
