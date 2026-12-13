@@ -222,6 +222,10 @@ export class MatchmakerPlay {
     return this.pairs().find((pair) => pair.right === index);
   }
 
+  protected isCorrectPair(pair: MatchmakerPair): boolean {
+    return MATCHMAKER_CLUES[pair.left]?.endRow === pair.right;
+  }
+
   protected lineY(index: number): number {
     return ((index + 0.5) / MATCHMAKER_COUNT) * 100;
   }

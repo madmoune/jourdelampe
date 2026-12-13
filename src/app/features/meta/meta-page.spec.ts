@@ -54,17 +54,27 @@ describe('page du méta', () => {
     localStorage.removeItem(previousStorageKey);
   });
 
-  it('ouvre en aperçu la grille vide et conserve les cases de plusieurs lettres par partie', async () => {
+  it('limite les cases simples à une lettre et garde le focus pendant la saisie', async () => {
     const harness = await RouterTestingHarness.create();
     await harness.navigateByUrl('/apercu-ia/enigmes/hommage-a-mon-pere', MetaPage);
     const page = harness.routeNativeElement!;
     const cells = Array.from(page.querySelectorAll<HTMLInputElement>('app-meta-grid input'));
     expect(cells).toHaveLength(63);
     expect(cells.every((cell) => cell.value === '')).toBe(true);
-    expect(cells.every((cell) => cell.maxLength === 3)).toBe(true);
+    expect(cells.filter((cell) => cell.maxLength === 1)).toHaveLength(56);
+    expect(cells.filter((cell) => cell.maxLength === 3)).toHaveLength(7);
     expect(page.querySelectorAll('.entry.rebus')).toHaveLength(0);
     const previous = page.querySelector<HTMLInputElement>('#meta-cell-115')!;
     const intersection = page.querySelector<HTMLInputElement>('#meta-cell-116')!;
+    expect(previous.maxLength).toBe(1);
+    expect(intersection.maxLength).toBe(3);
+    previous.focus();
+    previous.value = 'AB';
+    previous.dispatchEvent(new Event('input', { bubbles: true }));
+    expect(previous.value).toBe('A');
+    expect(document.activeElement).toBe(previous);
+    previous.value = '';
+    previous.dispatchEvent(new Event('input', { bubbles: true }));
     previous.focus();
     previous.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', cancelable: true }));
     expect(document.activeElement).toBe(intersection);
@@ -74,7 +84,7 @@ describe('page du méta', () => {
     expect(document.activeElement).toBe(intersection);
     intersection.value = 'Éxa';
     intersection.dispatchEvent(new Event('input', { bubbles: true }));
-    expect(document.activeElement?.id).toBe('meta-cell-117');
+    expect(document.activeElement).toBe(intersection);
     round.set({ id: 'two', resetAt: 2 });
     harness.detectChanges();
     expect(page.querySelector<HTMLInputElement>('#meta-cell-116')?.value).toBe('');
@@ -171,7 +181,8 @@ describe('page du méta', () => {
       entry[index].dispatchEvent(new Event('input', { bubbles: true }));
     }
     harness.detectChanges();
-    expect(clue.textContent).toContain('ABCDEFG.');
+    expect(clue.querySelector('.clue-ending')?.textContent).toBe('______');
+    expect(clue.textContent).not.toContain('ABCDEFG.');
     expect(clear.disabled).toBe(false);
     entry[0].value = '';
     entry[0].dispatchEvent(new Event('input', { bubbles: true }));

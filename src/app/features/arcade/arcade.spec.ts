@@ -289,6 +289,8 @@ describe('salle d’arcade', () => {
     const patterns = () =>
       [...choices].map((choice) => choice.nextElementSibling?.textContent?.trim());
     expect(patterns()).toEqual(['???', '???', '??', '???']);
+    expect(page.querySelector('.keyboard-help')?.textContent).toContain('WASD');
+    expect(page.querySelector('.keyboard-help')?.textContent).toContain('Échap');
     expect(page.querySelector('.counter, .complete, .all-clear')).toBeNull();
     expect(page.querySelector('app-paper-morsio')).not.toBeNull();
     const frame = page.querySelector('.cabinet-screen')!;

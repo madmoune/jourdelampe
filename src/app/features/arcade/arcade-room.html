@@ -11,6 +11,11 @@
       </div>
     }
   </div>
+  <p class="keyboard-help">
+    <strong>Au clavier :</strong> flèches ou <kbd>WASD</kbd> pour la croix ·
+    <kbd>Espace</kbd>, <kbd>Entrée</kbd> ou <kbd>Z</kbd> pour A · <kbd>X</kbd> ou
+    <kbd>Échap</kbd> pour B.
+  </p>
   <div class="cabinet-screen" #screen [attr.data-game]="selected()">
     <h2>{{ current().title }}</h2>
     @switch (selected()) {

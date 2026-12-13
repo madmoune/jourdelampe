@@ -11,7 +11,8 @@ import { normalizeAnswer } from '../riddles/game.model';
 import { GameStore } from '../riddles/game-store';
 import { ParticipantStore } from '../riddles/participant-store';
 
-// Les 1 indiquent les cases actives. Chaque case accepte jusqu’à trois lettres.
+// Les 1 indiquent les cases actives. Une case simple accepte une lettre; une intersection,
+// jusqu’à trois lettres.
 const LAYOUT = [
   '........1.........',
   '........1.........',
@@ -33,8 +34,9 @@ const LAYOUT = [
 const WIDTH = LAYOUT[0].length;
 const PREVIOUS_WIDTH = 22;
 const STORAGE_PREFIX = 'jdl-meta-v2:';
+const ACTIVE_CELLS = Array.from(LAYOUT.join(''), (cell) => cell === '1');
+const SINGLE_CELL_CAPACITY = 1;
 const CELL_CAPACITY = 3;
-const CAPACITIES = Array.from(LAYOUT.join(''), (cell) => (cell === '.' ? 0 : CELL_CAPACITY));
 
 type Direction = readonly [row: number, column: number];
 const ACROSS: Direction = [0, 1];
@@ -50,7 +52,7 @@ function neighbor(index: number, rowOffset: number, columnOffset: number): numbe
   const column = (index % WIDTH) + columnOffset;
   if (column < 0 || column >= WIDTH) return undefined;
   const next = index + rowOffset * WIDTH + columnOffset;
-  return CAPACITIES[next] ? next : undefined;
+  return ACTIVE_CELLS[next] ? next : undefined;
 }
 
 const CLUES = [
@@ -125,6 +127,14 @@ const CLUES = [
 
 type MetaClue = (typeof CLUES)[number];
 const CLUE_NUMBERS = new Map(CLUES.map((clue) => [clue.start, clue.number]));
+const CLUE_COUNTS = Array.from({ length: ACTIVE_CELLS.length }, () => 0);
+for (const clue of CLUES) {
+  for (const cell of clue.cells) CLUE_COUNTS[cell]++;
+}
+const CAPACITIES = ACTIVE_CELLS.map((active, index) => {
+  if (!active) return 0;
+  return CLUE_COUNTS[index] > 1 ? CELL_CAPACITY : SINGLE_CELL_CAPACITY;
+});
 
 // Un croisement peut se séparer ou réunir deux anciennes cases.
 const PREVIOUS_CELLS = CAPACITIES.map(() => new Set<number>());
@@ -174,13 +184,6 @@ export class MetaGrid {
     computation: (key) => this.restore(key),
   });
   protected readonly hasLetters = computed(() => this.letters().some(Boolean));
-  protected readonly clueCompletions = computed(() => {
-    const letters = this.letters();
-    return CLUES.map((clue) => {
-      const parts = clue.cells.map((cell) => letters[cell]);
-      return parts.every(Boolean) ? parts.join('') : '';
-    });
-  });
 
   protected describeCell(index: number, capacity: number): string {
     const row = Math.floor(index / WIDTH) + 1;
@@ -217,7 +220,6 @@ export class MetaGrid {
       letters[index] = value;
       this.saveLetters(letters);
     }
-    if (value.length === capacity) this.focus(this.step(index, 1));
   }
 
   protected moveFocus(event: KeyboardEvent, index: number): void {
@@ -266,9 +268,10 @@ export class MetaGrid {
       const previousKey = key.replace(STORAGE_PREFIX, 'jdl-meta-v1:');
       const previous: unknown = JSON.parse(storage?.getItem(previousKey) ?? 'null');
       if (Array.isArray(previous)) {
-        return PREVIOUS_CELLS.map((cells) => {
+        return PREVIOUS_CELLS.map((cells, cell) => {
+          const capacity = CAPACITIES[cell];
           const [first = '', ...others] = Array.from(cells, (index) =>
-            cellLetters(previous[index], CELL_CAPACITY),
+            cellLetters(previous[index], capacity),
           ).filter(Boolean);
           return others.every((value) => value === first) ? first : '';
         });

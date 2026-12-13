@@ -229,6 +229,26 @@ describe('gabarit Matchmaker', () => {
     }
   });
 
+  it('affiche un crochet vert pour une association qui traverse les deux bons indices', async () => {
+    const { fixture, page } = await setup();
+    const left = page.querySelectorAll<HTMLButtonElement>('.match-left');
+    const right = page.querySelectorAll<HTMLButtonElement>('.match-right');
+    const marks = () => page.querySelectorAll('.connection-mark [aria-hidden]');
+
+    left[0].click();
+    right[1].click();
+    await fixture.whenStable();
+    expect(marks()).toHaveLength(0);
+
+    left[0].click();
+    left[0].click();
+    right[MATCHMAKER_CLUES[0].endRow].click();
+    await fixture.whenStable();
+    expect(marks()).toHaveLength(1);
+    expect(marks()[0]?.textContent).toBe('✓');
+    expect(page.querySelector('.pair-lines line.correct')).not.toBeNull();
+  });
+
   it('relie un point gauche à un point droit et remplace une connexion existante', async () => {
     const { fixture, page } = await setup();
     const left = page.querySelectorAll<HTMLButtonElement>('.match-left');

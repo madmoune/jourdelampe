@@ -15,6 +15,26 @@
   text-align: center;
 }
 
+.keyboard-help {
+  margin: 16px 0 0;
+  color: #dfd0ec;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.keyboard-help strong {
+  color: #e8f3af;
+}
+
+.keyboard-help kbd {
+  padding: 1px 5px;
+  border: 1px solid #806a91;
+  border-radius: 3px;
+  background: #2a1e38;
+  color: #f1e7f5;
+  font: 700 0.9em/1.2 ui-monospace, monospace;
+}
+
 h2 {
   margin: 0 0 14px;
   color: #efdfbd;

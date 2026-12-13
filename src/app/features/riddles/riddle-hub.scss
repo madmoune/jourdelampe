@@ -35,26 +35,3 @@ h2 {
   color: var(--puzzle-muted);
   font-size: 14px;
 }
-
-.junior-banner {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px 20px;
-  margin-bottom: 28px;
-  padding: clamp(12px, 3vw, 20px);
-  border: 1px solid #5d7390;
-  background: #172238;
-}
-
-.junior-banner h2 {
-  margin-bottom: 4px;
-  color: #f1dfb6;
-}
-
-.junior-banner p {
-  margin: 0;
-  color: #c8d8eb;
-  font-size: 14px;
-}

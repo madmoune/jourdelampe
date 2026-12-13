@@ -242,6 +242,10 @@ input:focus-visible,
   border-color: #806d43;
 }
 
+.match-item.correct {
+  border-color: #b7cf7f;
+}
+
 .match-left {
   grid-column: 1;
 }
@@ -292,6 +296,14 @@ input:focus-visible,
   font: 11px/1 monospace;
 }
 
+.connection-mark {
+  flex: 0 0 auto;
+  color: #d9f58a;
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1;
+}
+
 .pairing-center {
   position: relative;
   grid-column: 2;
@@ -320,6 +332,11 @@ input:focus-visible,
   stroke: #bed582;
   stroke-width: 2;
   vector-effect: non-scaling-stroke;
+}
+
+.pair-lines line.correct {
+  stroke: #dcff79;
+  stroke-width: 3;
 }
 
 .pair-index {

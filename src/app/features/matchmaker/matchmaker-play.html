@@ -110,7 +110,13 @@
       <div class="pairing-center" aria-hidden="true">
         <svg class="pair-lines" viewBox="0 0 100 100" preserveAspectRatio="none">
           @for (pair of pairs(); track pair.left) {
-            <line x1="0" [attr.y1]="lineY(pair.left)" x2="100" [attr.y2]="lineY(pair.right)" />
+            <line
+              x1="0"
+              [attr.y1]="lineY(pair.left)"
+              x2="100"
+              [attr.y2]="lineY(pair.right)"
+              [class.correct]="isCorrectPair(pair)"
+            />
           }
         </svg>
         @for (marker of indexMarkers; track $index) {
@@ -127,6 +133,7 @@
           [style.grid-row]="index + 2"
           [class.selected]="selectedLeft() === index"
           [class.connected]="pair"
+          [class.correct]="pair && isCorrectPair(pair)"
           [attr.aria-pressed]="selectedLeft() === index"
           [disabled]="solved()"
           (click)="selectLeft(index)"
@@ -138,6 +145,12 @@
             <span class="connection-number"
               >↔ {{ (pair.right + 1).toString().padStart(2, '0') }}</span
             >
+            @if (isCorrectPair(pair)) {
+              <span class="connection-mark" role="status">
+                <span aria-hidden="true">✓</span>
+                <span class="sr-only">Association et indices corrects</span>
+              </span>
+            }
           }
           <span class="match-dot" aria-hidden="true"></span>
         </button>
@@ -149,6 +162,7 @@
           class="match-item match-right"
           [style.grid-row]="index + 2"
           [class.connected]="pair"
+          [class.correct]="pair && isCorrectPair(pair)"
           [attr.aria-pressed]="!!pair"
           [disabled]="solved()"
           (click)="selectRight(index)"
