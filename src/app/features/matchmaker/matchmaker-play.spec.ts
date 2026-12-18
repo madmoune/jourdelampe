@@ -172,15 +172,21 @@ describe('gabarit Matchmaker', () => {
     await fixture.whenStable();
 
     expect(marks()).toEqual(['✓', '✓']);
-    expect(row.querySelector('.extraction-feedback')?.textContent?.trim()).toBe(
+    expect(page.querySelector('.extraction-feedback')).toBeNull();
+
+    const rows = page.querySelectorAll('.song-row');
+    for (let index = 1; index < rows.length; index += 1) {
+      const rowInputs = rows[index]!.querySelectorAll<HTMLInputElement>('.letter-field input');
+      const [rowStartIndex, rowEndIndex] = MATCHMAKER_ARTIST_INDICES[index]!;
+      rowInputs[0]!.value = String(rowStartIndex);
+      rowInputs[0]!.dispatchEvent(new Event('input', { bubbles: true }));
+      rowInputs[1]!.value = String(rowEndIndex);
+      rowInputs[1]!.dispatchEvent(new Event('input', { bubbles: true }));
+    }
+    await fixture.whenStable();
+    expect(page.querySelector('.extraction-feedback')?.textContent?.trim()).toBe(
       'C’est le temps d’extraire les lettres.',
     );
-
-    inputs[1]!.value = '2';
-    inputs[1]!.dispatchEvent(new Event('input', { bubbles: true }));
-    await fixture.whenStable();
-    expect(marks()).toEqual([]);
-    expect(row.querySelector('.extraction-feedback')).toBeNull();
   });
 
   it('affiche 14 débuts et 14 fins, dont la phrase de Britney Spears', async () => {

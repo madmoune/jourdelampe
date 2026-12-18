@@ -88,14 +88,14 @@
               </span>
             </span>
           </label>
-          @if (extractionReady()[index]) {
-            <span class="extraction-feedback" role="status">
-              C’est le temps d’extraire les lettres.
-            </span>
-          }
         </div>
       }
     </div>
+    @if (allIndicesCorrect()) {
+      <p class="extraction-feedback" role="status" aria-live="polite">
+        C’est le temps d’extraire les lettres.
+      </p>
+    }
   </section>
 
   <section class="pairing" aria-labelledby="pairing-title">

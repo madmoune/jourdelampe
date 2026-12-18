@@ -133,12 +133,16 @@ export class MatchmakerPlay {
   protected readonly correctEnds = computed(() =>
     this.correctLetterPairs().map(({ start, end }) => start && end),
   );
-  protected readonly extractionReady = computed(() =>
-    this.songs().map(({ startEntry, endEntry }, index) => {
-      const [startIndex, endIndex] = MATCHMAKER_ARTIST_INDICES[index] ?? [0, 0];
-      return matchesNumericIndex(startEntry, startIndex) && matchesNumericIndex(endEntry, endIndex);
-    }),
-  );
+  protected readonly allIndicesCorrect = computed(() => {
+    const songs = this.songs();
+    return (
+      songs.length === MATCHMAKER_COUNT &&
+      songs.every(({ startEntry, endEntry }, index) => {
+        const [startIndex, endIndex] = MATCHMAKER_ARTIST_INDICES[index] ?? [0, 0];
+        return matchesNumericIndex(startEntry, startIndex) && matchesNumericIndex(endEntry, endIndex);
+      })
+    );
+  });
   protected readonly selectedLeft = signal<number | null>(null);
   protected readonly leftTexts = MATCHMAKER_CLUES.map((clue) => clue.start);
   protected readonly rightTexts = [...MATCHMAKER_CLUES]

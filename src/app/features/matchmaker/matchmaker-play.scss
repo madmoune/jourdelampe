@@ -170,10 +170,14 @@ input {
   text-transform: uppercase;
 }
 
-.extraction-feedback {
-  grid-column: 2 / -1;
+.extraction-feedback,
+.pairing-feedback {
+  margin: 12px 0 0;
+  padding: 10px 14px;
+  border-left: 3px solid #dcff79;
+  background: #2c2039;
   color: #d9f58a;
-  font: 12px/1.3 monospace;
+  font-weight: 700;
 }
 
 input::placeholder {
@@ -359,15 +363,6 @@ input:focus-visible,
   margin-top: 12px;
 }
 
-.pairing-feedback {
-  margin: 12px 0 0;
-  padding: 10px 14px;
-  border-left: 3px solid #dcff79;
-  background: #2c2039;
-  color: #dcff79;
-  font-weight: 700;
-}
-
 .clear-links {
   min-height: 44px;
   padding: 8px 14px;
@@ -425,10 +420,6 @@ input:focus-visible,
   .song-excerpt {
     grid-column: 1 / -1;
     padding: 0;
-  }
-
-  .extraction-feedback {
-    grid-column: 1 / -1;
   }
 
   .mobile-field-label {
