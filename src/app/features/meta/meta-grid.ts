@@ -184,6 +184,10 @@ export class MetaGrid {
     computation: (key) => this.restore(key),
   });
   protected readonly hasLetters = computed(() => this.letters().some(Boolean));
+  protected readonly allWordsFilled = computed(() => {
+    const letters = this.letters();
+    return CLUES.every((clue) => clue.cells.every((cell) => letters[cell]));
+  });
 
   protected describeCell(index: number, capacity: number): string {
     const row = Math.floor(index / WIDTH) + 1;

@@ -40,6 +40,11 @@
         </div>
       }
     </div>
+    @if (allWordsFilled()) {
+      <p class="grid-success" role="status" aria-live="polite">
+        <strong>Grille validée.</strong> C’est le temps d’extraire la réponse.
+      </p>
+    }
   </div>
 
   <aside class="clues" aria-label="Indices des mots croisés">

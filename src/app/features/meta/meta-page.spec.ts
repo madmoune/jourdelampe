@@ -108,6 +108,28 @@ describe('page du méta', () => {
     expect(document.activeElement?.tagName).toBe('INPUT');
   });
 
+  it('affiche la validation verte quand toutes les cases des mots sont remplies', async () => {
+    const harness = await RouterTestingHarness.create();
+    await harness.navigateByUrl('/apercu-ia/enigmes/hommage-a-mon-pere', MetaPage);
+    const page = harness.routeNativeElement!;
+    const cells = [...page.querySelectorAll<HTMLInputElement>('.board input')];
+
+    for (const cell of cells) {
+      cell.value = 'A';
+      cell.dispatchEvent(new Event('input', { bubbles: true }));
+    }
+    harness.detectChanges();
+
+    const success = page.querySelector('.grid-success');
+    expect(success?.textContent).toContain('Grille validée');
+    expect(success?.textContent).toContain('extraire la réponse');
+
+    cells[0]!.value = '';
+    cells[0]!.dispatchEvent(new Event('input', { bubbles: true }));
+    harness.detectChanges();
+    expect(page.querySelector('.grid-success')).toBeNull();
+  });
+
   it.each([
     ['', 'T'],
     ['T', 'T'],

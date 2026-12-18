@@ -77,6 +77,20 @@
   background: #100c23;
 }
 
+.grid-success {
+  margin: 0.75rem 0 0;
+  padding: 0.625rem 0.875rem;
+  border-inline-start: 4px solid #d9f58a;
+  background: #344424;
+  color: #e8f4c0;
+  font-size: 0.9375rem;
+  line-height: 1.5;
+}
+
+.grid-success strong {
+  font-weight: 700;
+}
+
 .board {
   --cell-width: clamp(var(--min-cell-width), calc((100cqi - 2px) / var(--columns)), 36px);
   --cell-number-size: clamp(var(--min-number-size), 0.95cqi, 9px);
