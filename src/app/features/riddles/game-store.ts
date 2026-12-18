@@ -7,6 +7,7 @@ import {
   GameMode,
   GameRiddle,
   GameSolutions,
+  RiddleSolution,
   parseCatalog,
   parseGameMode,
   parseRound,
@@ -31,13 +32,27 @@ export class GameStore {
   readonly mode = this.modeState.asReadonly();
   readonly ready = this.readyState.asReadonly();
   readonly error = this.errorState.asReadonly();
-  readonly riddles = computed(() => {
+  private readonly liveSolutions = computed<ReadonlyMap<string, readonly RiddleSolution[]>>(() => {
     const round = this.round();
     const solutions = this.solutionsState();
+    return new Map(
+      this.catalog().map((riddle) => [
+        riddle.id,
+        Object.values(solutions[riddle.id] ?? {})
+          .filter((solution) => solution.roundId === round?.id)
+          .sort(
+            (a, b) => a.solvedAt - b.solvedAt || a.participantId.localeCompare(b.participantId),
+          ),
+      ]),
+    );
+  });
+  readonly currentSolutionsFor = (riddleId: string): readonly RiddleSolution[] =>
+    this.liveSolutions().get(riddleId) ?? [];
+  readonly riddles = computed(() => {
+    const round = this.round();
+    const solutions = this.liveSolutions();
     return this.catalog().map((riddle) => {
-      const liveSolutions = Object.values(solutions[riddle.id] ?? {})
-        .filter((solution) => solution.roundId === round?.id)
-        .sort((a, b) => a.solvedAt - b.solvedAt || a.participantId.localeCompare(b.participantId));
+      const liveSolutions = solutions.get(riddle.id) ?? [];
       const currentSolutions =
         riddle.manualResolved === false
           ? []

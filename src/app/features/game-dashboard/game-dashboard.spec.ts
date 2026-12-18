@@ -241,7 +241,7 @@ describe('tableau de bord protégé et confirmations de remise à zéro', () => 
       .click();
     await fixture.whenStable();
     expect(store.setRiddleResolved).toHaveBeenCalledWith('a', false);
-    expect(page.textContent).toContain('marquée comme non résolue manuellement');
+    expect(page.textContent).toContain('de nouveau non résolue et peut être résolue à nouveau');
   });
 
   it('change le mode sans réinitialiser les réussites et adapte le suivi du méta', async () => {

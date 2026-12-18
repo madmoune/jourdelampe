@@ -18,6 +18,7 @@ vi.mock('firebase/database', () => ({
 describe('gestion du jeu et suivi des joueurs', () => {
   const update = vi.fn();
   const token = vi.fn();
+  const currentSolutionsFor = vi.fn((): { participantId: string }[] => []);
   let store: GameAdminStore;
   let listeners: Map<
     string,
@@ -31,6 +32,7 @@ describe('gestion du jeu et suivi des joueurs', () => {
   beforeEach(() => {
     update.mockReset().mockResolvedValue(undefined);
     token.mockReset().mockResolvedValue('admin-token');
+    currentSolutionsFor.mockReset().mockReturnValue([]);
     listeners = new Map();
     sdk.onValue
       .mockReset()
@@ -58,6 +60,7 @@ describe('gestion du jeu et suivi des joueurs', () => {
           useValue: {
             catalog: signal([{ id: 'first' }, { id: 'second' }]),
             riddles: signal([]),
+            currentSolutionsFor,
             mode: signal<GameMode>('team'),
             ready: signal(true),
           },
@@ -90,6 +93,22 @@ describe('gestion du jeu et suivi des joueurs', () => {
     expect(update).toHaveBeenCalledExactlyOnceWith(
       'game/catalog/first',
       { manualResolved: true },
+      'admin-token',
+    );
+  });
+
+  it('remet une énigme à résoudre en supprimant son état courant mais en gardant les tentatives', async () => {
+    currentSolutionsFor.mockReturnValue([{ participantId: 'alice' }]);
+
+    await store.setRiddleResolved('first', false);
+
+    expect(update).toHaveBeenCalledExactlyOnceWith(
+      'game',
+      {
+        'catalog/first/manualResolved': null,
+        'solves/first/alice': null,
+        'proofs/alice/first': null,
+      },
       'admin-token',
     );
   });

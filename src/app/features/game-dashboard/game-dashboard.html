@@ -273,10 +273,14 @@
                 <button
                   type="button"
                   class="danger"
-                  [disabled]="busy() || !riddle.configured || riddle.manualResolved === false"
+                  [disabled]="busy() || !riddle.configured"
                   (click)="startRiddleStatusChange(riddle.id, riddle.title, false)"
                 >
-                  Marquer non résolue
+                  {{
+                    riddle.manualResolved === false
+                      ? 'Permettre une nouvelle résolution'
+                      : 'Marquer non résolue'
+                  }}
                 </button>
               </div>
             </article>
@@ -393,8 +397,8 @@
             Marquer « {{ change.title }} » comme {{ change.resolved ? 'résolue' : 'non résolue' }}?
           </h2>
           <p>
-            Cette action force l’état de l’énigme pour la partie en cours sans effacer l’historique
-            des joueurs.
+            Cette action retire les résolutions actuelles de cette énigme pour permettre une
+            nouvelle résolution. Les tentatives restent conservées.
           </p>
           <div class="actions">
             <button

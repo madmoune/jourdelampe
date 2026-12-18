@@ -199,11 +199,21 @@ export class GameAdminStore {
     if (!gameId(riddleId) || !this.game.catalog().some((riddle) => riddle.id === riddleId))
       throw new Error('Énigme invalide.');
     try {
-      await this.rest.update(
-        `game/catalog/${riddleId}`,
-        { manualResolved: resolved },
-        await this.session.token(),
-      );
+      const token = await this.session.token();
+      if (resolved) {
+        await this.rest.update(`game/catalog/${riddleId}`, { manualResolved: true }, token);
+        return;
+      }
+
+      const patch: Record<string, unknown> = {
+        [`catalog/${riddleId}/manualResolved`]: null,
+      };
+      for (const solution of this.game.currentSolutionsFor(riddleId)) {
+        if (solution.participantId === MANUAL_SOLVER_ID) continue;
+        patch[`solves/${riddleId}/${solution.participantId}`] = null;
+        patch[`proofs/${solution.participantId}/${riddleId}`] = null;
+      }
+      await this.rest.update('game', patch, token);
     } catch {
       throw new Error('L’état de l’énigme n’a pas pu être modifié. Réessaie dans un instant.');
     }

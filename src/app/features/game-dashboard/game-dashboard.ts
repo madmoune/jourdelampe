@@ -163,7 +163,9 @@ export class GameDashboard {
       await this.store.setRiddleResolved(change.id, change.resolved);
       this.riddleStatusChange.set(null);
       this.message.set(
-        `« ${change.title} » est maintenant marquée comme ${change.resolved ? 'résolue' : 'non résolue'} manuellement.`,
+        change.resolved
+          ? `« ${change.title} » est maintenant marquée comme résolue manuellement.`
+          : `« ${change.title} » est de nouveau non résolue et peut être résolue à nouveau.`,
       );
     });
   }
