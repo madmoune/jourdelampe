@@ -14,6 +14,9 @@ import {
 } from './game.model';
 import { isAdultRegularRiddle, RIDDLE_COUNT } from './riddle-pages';
 
+export const MANUAL_SOLVER_ID = '__manual__';
+const MANUAL_SOLVER_NAME = 'Gestion';
+
 @Injectable({ providedIn: 'root' })
 export class GameStore {
   private readonly database = inject(RealtimeDatabase);
@@ -28,14 +31,31 @@ export class GameStore {
   readonly mode = this.modeState.asReadonly();
   readonly ready = this.readyState.asReadonly();
   readonly error = this.errorState.asReadonly();
-  readonly riddles = computed(() =>
-    this.catalog().map((riddle) => ({
-      ...riddle,
-      solutions: Object.values(this.solutionsState()[riddle.id] ?? {})
-        .filter((solution) => solution.roundId === this.round()?.id)
-        .sort((a, b) => a.solvedAt - b.solvedAt || a.participantId.localeCompare(b.participantId)),
-    })),
-  );
+  readonly riddles = computed(() => {
+    const round = this.round();
+    const solutions = this.solutionsState();
+    return this.catalog().map((riddle) => {
+      const liveSolutions = Object.values(solutions[riddle.id] ?? {})
+        .filter((solution) => solution.roundId === round?.id)
+        .sort((a, b) => a.solvedAt - b.solvedAt || a.participantId.localeCompare(b.participantId));
+      const currentSolutions =
+        riddle.manualResolved === false
+          ? []
+          : riddle.manualResolved === true && !liveSolutions.length && round
+            ? [
+                {
+                  participantId: MANUAL_SOLVER_ID,
+                  participantName: MANUAL_SOLVER_NAME,
+                  riddleId: riddle.id,
+                  riddleTitle: riddle.title,
+                  roundId: round.id,
+                  solvedAt: round.resetAt,
+                },
+              ]
+            : liveSolutions;
+      return { ...riddle, solutions: currentSolutions };
+    });
+  });
   private readonly regularRiddles = computed(() =>
     this.riddles().filter((riddle) => isAdultRegularRiddle(riddle.id)),
   );
@@ -45,16 +65,20 @@ export class GameStore {
   );
   readonly teamMetaUnlocked = computed(
     () =>
-      this.ready() && this.riddleCount() >= RIDDLE_COUNT && this.solvedCount() === this.riddleCount(),
+      this.ready() &&
+      this.riddleCount() >= RIDDLE_COUNT &&
+      this.solvedCount() === this.riddleCount(),
   );
   readonly individualMetaCount = computed(() => {
     const riddles = this.regularRiddles();
     if (!this.ready() || riddles.length < RIDDLE_COUNT) return 0;
-    return riddles[0].solutions.filter((solution) =>
-      riddles.every((riddle) =>
-        riddle.solutions.some((entry) => entry.participantId === solution.participantId),
-      ),
-    ).length;
+    return riddles[0].solutions
+      .filter((solution) => solution.participantId !== MANUAL_SOLVER_ID)
+      .filter((solution) =>
+        riddles.every((riddle) =>
+          riddle.solutions.some((entry) => entry.participantId === solution.participantId),
+        ),
+      ).length;
   });
 
   constructor() {

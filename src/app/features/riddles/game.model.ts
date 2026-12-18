@@ -5,6 +5,7 @@ export interface GameRiddle {
   readonly order: number;
   readonly answerReady?: boolean;
   readonly gridReady?: boolean;
+  readonly manualResolved?: boolean;
 }
 
 export interface RiddleSolution {
@@ -83,7 +84,8 @@ export function parseCatalog(value: unknown): readonly GameRiddle[] {
         typeof riddle['prompt'] !== 'string' ||
         !finite(riddle['order']) ||
         (riddle['answerReady'] !== undefined && typeof riddle['answerReady'] !== 'boolean') ||
-        (riddle['gridReady'] !== undefined && typeof riddle['gridReady'] !== 'boolean')
+        (riddle['gridReady'] !== undefined && typeof riddle['gridReady'] !== 'boolean') ||
+        (riddle['manualResolved'] !== undefined && typeof riddle['manualResolved'] !== 'boolean')
       )
         throw new Error('Énigme invalide.');
       return {
@@ -95,6 +97,9 @@ export function parseCatalog(value: unknown): readonly GameRiddle[] {
           ? {}
           : { answerReady: riddle['answerReady'] as boolean }),
         ...(riddle['gridReady'] === undefined ? {} : { gridReady: riddle['gridReady'] as boolean }),
+        ...(riddle['manualResolved'] === undefined
+          ? {}
+          : { manualResolved: riddle['manualResolved'] as boolean }),
       };
     })
     .sort((a, b) => a.order - b.order || a.id.localeCompare(b.id));

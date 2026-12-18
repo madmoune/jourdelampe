@@ -85,6 +85,15 @@ describe('gestion du jeu et suivi des joueurs', () => {
     );
   });
 
+  it('force l’état manuel d’une énigme avec la session de gestion', async () => {
+    await store.setRiddleResolved('first', true);
+    expect(update).toHaveBeenCalledExactlyOnceWith(
+      'game/catalog/first',
+      { manualResolved: true },
+      'admin-token',
+    );
+  });
+
   it('complète le suivi avec les huit dossiers prévus quand le catalogue est incomplet', () => {
     expect(store.riddleCount()).toBe(8);
     expect(store.riddles().map((riddle) => riddle.title)).toEqual([
@@ -115,6 +124,8 @@ describe('gestion du jeu et suivi des joueurs', () => {
       solves: null,
       proofs: null,
       attempts: null,
+      'catalog/first/manualResolved': null,
+      'catalog/second/manualResolved': null,
     });
   });
 

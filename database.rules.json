@@ -136,6 +136,9 @@
           "answerReady": {
             ".validate": "newData.isBoolean()"
           },
+          "manualResolved": {
+            ".validate": "newData.isBoolean()"
+          },
           "gridReady": {
             ".validate": "newData.isBoolean()"
           }

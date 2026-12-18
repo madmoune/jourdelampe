@@ -1,7 +1,7 @@
 import { computed, DestroyRef, inject, Injectable, signal } from '@angular/core';
 import { combineLatest, Observable, Subscription } from 'rxjs';
 import { FirebaseRest } from '../../core/services/firebase-rest';
-import { GameStore } from '../riddles/game-store';
+import { GameStore, MANUAL_SOLVER_ID } from '../riddles/game-store';
 import {
   gameId,
   GameMode,
@@ -114,11 +114,13 @@ export class GameAdminStore {
   readonly individualMetaCount = computed(() => {
     const riddles = this.regularRiddles();
     if (!this.game.ready() || riddles.length < RIDDLE_COUNT) return 0;
-    return riddles[0].solutions.filter((solution) =>
-      riddles.every((riddle) =>
-        riddle.solutions.some((entry) => entry.participantId === solution.participantId),
-      ),
-    ).length;
+    return riddles[0].solutions
+      .filter((solution) => solution.participantId !== MANUAL_SOLVER_ID)
+      .filter((solution) =>
+        riddles.every((riddle) =>
+          riddle.solutions.some((entry) => entry.participantId === solution.participantId),
+        ),
+      ).length;
   });
   readonly players = computed(() =>
     summarizePlayers(this.participantsState(), this.riddles(), this.game.mode(), this.game.ready()),
@@ -181,16 +183,30 @@ export class GameAdminStore {
   }
 
   async reset(): Promise<void> {
-    await this.rest.update(
-      'game',
-      {
-        round: { id: crypto.randomUUID(), resetAt: { '.sv': 'timestamp' } },
-        solves: null,
-        proofs: null,
-        attempts: null,
-      },
-      await this.session.token(),
-    );
+    const patch: Record<string, unknown> = {
+      round: { id: crypto.randomUUID(), resetAt: { '.sv': 'timestamp' } },
+      solves: null,
+      proofs: null,
+      attempts: null,
+    };
+    for (const riddle of this.game.catalog()) {
+      patch[`catalog/${riddle.id}/manualResolved`] = null;
+    }
+    await this.rest.update('game', patch, await this.session.token());
+  }
+
+  async setRiddleResolved(riddleId: string, resolved: boolean): Promise<void> {
+    if (!gameId(riddleId) || !this.game.catalog().some((riddle) => riddle.id === riddleId))
+      throw new Error('Énigme invalide.');
+    try {
+      await this.rest.update(
+        `game/catalog/${riddleId}`,
+        { manualResolved: resolved },
+        await this.session.token(),
+      );
+    } catch {
+      throw new Error('L’état de l’énigme n’a pas pu être modifié. Réessaie dans un instant.');
+    }
   }
 
   async setMode(mode: GameMode): Promise<void> {

@@ -15,6 +15,12 @@ import { GameMode } from '../riddles/game.model';
 import { GameAdminSession } from './game-admin-session';
 import { GameAdminStore } from './game-admin-store';
 
+interface RiddleStatusChange {
+  readonly id: string;
+  readonly title: string;
+  readonly resolved: boolean;
+}
+
 @Component({
   selector: 'app-game-dashboard',
   imports: [FormsModule, RouterLink, GameTimePipe],
@@ -33,6 +39,7 @@ export class GameDashboard {
   protected readonly resetStep = signal<0 | 1 | 2>(0);
   protected readonly resetText = signal('');
   protected readonly playerToRemove = signal<{ id: string; name: string } | null>(null);
+  protected readonly riddleStatusChange = signal<RiddleStatusChange | null>(null);
   protected readonly syncState = computed<'live' | 'loading' | 'error'>(() => {
     if (this.store.error() || this.store.game.error()) return 'error';
     if (this.store.loading() || !this.store.game.ready()) return 'loading';
@@ -41,6 +48,8 @@ export class GameDashboard {
   private readonly resetPanel = viewChild<ElementRef<HTMLElement>>('resetPanel');
   private readonly removePlayerDialog =
     viewChild<ElementRef<HTMLDialogElement>>('removePlayerDialog');
+  private readonly riddleStatusDialog =
+    viewChild<ElementRef<HTMLDialogElement>>('riddleStatusDialog');
 
   constructor() {
     afterRenderEffect(() => {
@@ -48,6 +57,9 @@ export class GameDashboard {
       const dialog = this.removePlayerDialog()?.nativeElement;
       if (this.playerToRemove() && dialog && !dialog.open) dialog.showModal();
       else if (!this.playerToRemove() && dialog?.open) dialog.close();
+      const riddleDialog = this.riddleStatusDialog()?.nativeElement;
+      if (this.riddleStatusChange() && riddleDialog && !riddleDialog.open) riddleDialog.showModal();
+      else if (!this.riddleStatusChange() && riddleDialog?.open) riddleDialog.close();
     });
   }
 
@@ -62,11 +74,13 @@ export class GameDashboard {
     await this.perform(async () => {
       await this.store.logout();
       this.cancelReset();
+      this.cancelRiddleStatusChange();
     });
   }
 
   protected startReset(): void {
     if (this.busy()) return;
+    this.cancelRiddleStatusChange();
     this.error.set('');
     this.message.set('');
     this.resetText.set('');
@@ -91,6 +105,7 @@ export class GameDashboard {
   protected startRemovePlayer(player: { id: string; name: string }): void {
     if (this.busy()) return;
     this.cancelReset();
+    this.cancelRiddleStatusChange();
     this.error.set('');
     this.message.set('');
     this.playerToRemove.set(player);
@@ -108,6 +123,32 @@ export class GameDashboard {
       await this.store.removePlayer(player.id);
       this.playerToRemove.set(null);
       this.message.set(`Le joueur ${player.name} a été supprimé.`);
+    });
+  }
+
+  protected startRiddleStatusChange(id: string, title: string, resolved: boolean): void {
+    if (this.busy()) return;
+    this.cancelReset();
+    this.playerToRemove.set(null);
+    this.error.set('');
+    this.message.set('');
+    this.riddleStatusChange.set({ id, title, resolved });
+  }
+
+  protected cancelRiddleStatusChange(): void {
+    if (this.busy()) return;
+    this.riddleStatusChange.set(null);
+  }
+
+  protected async confirmRiddleStatusChange(): Promise<void> {
+    const change = this.riddleStatusChange();
+    if (!change) return;
+    await this.perform(async () => {
+      await this.store.setRiddleResolved(change.id, change.resolved);
+      this.riddleStatusChange.set(null);
+      this.message.set(
+        `« ${change.title} » est maintenant marquée comme ${change.resolved ? 'résolue' : 'non résolue'} manuellement.`,
+      );
     });
   }
 

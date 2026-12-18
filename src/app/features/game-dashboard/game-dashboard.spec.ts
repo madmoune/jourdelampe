@@ -57,6 +57,7 @@ describe('tableau de bord protégé et confirmations de remise à zéro', () => 
       reset,
       removePlayer,
       setMode: vi.fn(async (value: GameMode) => mode.set(value)),
+      setRiddleResolved: vi.fn().mockResolvedValue(undefined),
       error: signal(''),
       loading: signal(false),
       secrets: signal({ a: { answer: 'Réponse secrète', normalizedAnswer: 'REPONSESECRETE' } }),
@@ -211,6 +212,25 @@ describe('tableau de bord protégé et confirmations de remise à zéro', () => 
     await fixture.whenStable();
     expect(store.removePlayer).toHaveBeenCalledWith('alice');
     expect(page.textContent).toContain('Le joueur Alice Roy a été supprimé.');
+  });
+
+  it('demande une confirmation avant de modifier manuellement l’état d’une énigme', async () => {
+    const { fixture, page, store } = await setup(true);
+    const card = page.querySelector<HTMLElement>('.riddle-card')!;
+    card.querySelector<HTMLButtonElement>('button.danger')!.click();
+    await fixture.whenStable();
+
+    const dialog = page.querySelector<HTMLDialogElement>('.riddle-status-dialog')!;
+    expect(dialog.open).toBe(true);
+    expect(dialog.textContent).toContain('La lampe');
+    expect(store.setRiddleResolved).not.toHaveBeenCalled();
+
+    [...dialog.querySelectorAll<HTMLButtonElement>('button')]
+      .find((button) => button.textContent?.trim() === 'Confirmer')!
+      .click();
+    await fixture.whenStable();
+    expect(store.setRiddleResolved).toHaveBeenCalledWith('a', false);
+    expect(page.textContent).toContain('marquée comme non résolue manuellement');
   });
 
   it('change le mode sans réinitialiser les réussites et adapte le suivi du méta', async () => {

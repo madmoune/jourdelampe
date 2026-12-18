@@ -245,6 +245,24 @@
                   }}
                 </p>
               }
+              <div class="riddle-actions">
+                <button
+                  type="button"
+                  class="secondary"
+                  [disabled]="busy() || !riddle.configured || riddle.manualResolved === true"
+                  (click)="startRiddleStatusChange(riddle.id, riddle.title, true)"
+                >
+                  Marquer résolue
+                </button>
+                <button
+                  type="button"
+                  class="danger"
+                  [disabled]="busy() || !riddle.configured || riddle.manualResolved === false"
+                  (click)="startRiddleStatusChange(riddle.id, riddle.title, false)"
+                >
+                  Marquer non résolue
+                </button>
+              </div>
             </article>
           } @empty {
             <p class="panel">Aucune énigme configurée pour le moment.</p>
@@ -340,6 +358,41 @@
               type="button"
               class="secondary"
               (click)="cancelRemovePlayer()"
+              [disabled]="busy()"
+            >
+              Annuler
+            </button>
+          </div>
+        </dialog>
+      }
+      @if (riddleStatusChange(); as change) {
+        <dialog
+          #riddleStatusDialog
+          class="remove-player-dialog riddle-status-dialog"
+          aria-labelledby="riddle-status-title"
+          (cancel)="cancelRiddleStatusChange()"
+          (close)="cancelRiddleStatusChange()"
+        >
+          <h2 id="riddle-status-title">
+            Marquer « {{ change.title }} » comme {{ change.resolved ? 'résolue' : 'non résolue' }}?
+          </h2>
+          <p>
+            Cette action force l’état de l’énigme pour la partie en cours sans effacer l’historique
+            des joueurs.
+          </p>
+          <div class="actions">
+            <button
+              type="button"
+              [class.danger]="!change.resolved"
+              [disabled]="busy()"
+              (click)="confirmRiddleStatusChange()"
+            >
+              {{ busy() ? 'Enregistrement…' : 'Confirmer' }}
+            </button>
+            <button
+              type="button"
+              class="secondary"
+              (click)="cancelRiddleStatusChange()"
               [disabled]="busy()"
             >
               Annuler

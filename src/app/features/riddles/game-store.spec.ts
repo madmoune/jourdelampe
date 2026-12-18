@@ -38,22 +38,29 @@ describe('progression du puzzle hunt selon le mode', () => {
   ): void {
     const ids = [
       ...Object.keys(entries),
-      ...Array.from({ length: RIDDLE_COUNT - Object.keys(entries).length }, (_, index) => `extra-${index}`),
+      ...Array.from(
+        { length: RIDDLE_COUNT - Object.keys(entries).length },
+        (_, index) => `extra-${index}`,
+      ),
     ];
-    catalog.next(Object.fromEntries(
-      [
-        ...ids,
-        META_ID,
-        JUNIOR_META_ID,
-        JUNIOR_CAVALIER_FOU_ID,
-        JUNIOR_PIGPEN_ID,
-        JUNIOR_SUDOKU_ID,
-        JUNIOR_ZEBRA_ID,
-      ].map((id, order) => [id, { title: id, prompt: '', order }]),
-    ));
-    solutions.next(Object.fromEntries(
-      ids.map((id) => [id, entries[id] ?? { alice: solve(id, 'alice', roundId) }]),
-    ));
+    catalog.next(
+      Object.fromEntries(
+        [
+          ...ids,
+          META_ID,
+          JUNIOR_META_ID,
+          JUNIOR_CAVALIER_FOU_ID,
+          JUNIOR_PIGPEN_ID,
+          JUNIOR_SUDOKU_ID,
+          JUNIOR_ZEBRA_ID,
+        ].map((id, order) => [id, { title: id, prompt: '', order }]),
+      ),
+    );
+    solutions.next(
+      Object.fromEntries(
+        ids.map((id) => [id, entries[id] ?? { alice: solve(id, 'alice', roundId) }]),
+      ),
+    );
   }
   beforeEach(() => {
     catalog = new BehaviorSubject<unknown>(null);
@@ -126,6 +133,41 @@ describe('progression du puzzle hunt selon le mode', () => {
     expect(progress.metaUnlocked()).toBe(true);
     expect(progress.solvedCount()).toBe(RIDDLE_COUNT);
     expect(progress.riddles()[1].infoUnlocked).toBe(true);
+  });
+
+  it('applique les états manuels résolus et non résolus sans supprimer les données reçues', () => {
+    catalog.next({
+      a: { title: 'A', prompt: '', order: 0, manualResolved: true },
+      b: { title: 'B', prompt: '', order: 1, manualResolved: false },
+    });
+    solutions.next({ b: { alice: solve('b', 'alice') } });
+
+    expect(store.riddles()[0].solutions[0]?.participantId).toBe('__manual__');
+    expect(store.riddles()[1].solutions).toEqual([]);
+
+    catalog.next({
+      a: { title: 'A', prompt: '', order: 0, manualResolved: false },
+      b: { title: 'B', prompt: '', order: 1, manualResolved: true },
+    });
+    expect(store.riddles()[0].solutions).toEqual([]);
+    expect(store.riddles()[1].solutions[0]?.participantId).toBe('alice');
+  });
+
+  it('ne compte pas une résolution de gestion comme un accès individuel', () => {
+    const ids = Array.from({ length: RIDDLE_COUNT }, (_, index) => `case-${index}`);
+    catalog.next(
+      Object.fromEntries(
+        [...ids, META_ID].map((id, order) => [
+          id,
+          { title: id, prompt: '', order, manualResolved: true },
+        ]),
+      ),
+    );
+    solutions.next(null);
+    settings.next({ mode: 'individual' });
+
+    expect(store.teamMetaUnlocked()).toBe(true);
+    expect(store.individualMetaCount()).toBe(0);
   });
 
   it('débloque le méta individuel seulement pour les joueurs ayant tout résolu et suit leur identité', () => {

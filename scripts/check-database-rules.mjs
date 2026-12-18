@@ -415,6 +415,9 @@ await request(
   'player',
 );
 await request('game/catalog/first/gridReady', 'PUT', false, 200, admin);
+await request('game/catalog/first/manualResolved', 'PUT', true, 200, admin);
+await request('game/catalog/first/manualResolved', 'PUT', false, 200, admin);
+await request('game/catalog/first/manualResolved', 'PUT', true, 401, 'player');
 await request(
   'game/attempts/player/first/grid-without-public-flag',
   'PUT',
@@ -624,7 +627,10 @@ await request(
 );
 await request('riddleSecrets/first/answer', 'GET', undefined, 401, 'other-player');
 await request('game/settings', 'PATCH', { mode: 'team' }, 200, admin);
-assert.equal(await request('riddleSecrets/first/answer', 'GET', undefined, 200, 'other-player'), 'Lampe');
+assert.equal(
+  await request('riddleSecrets/first/answer', 'GET', undefined, 200, 'other-player'),
+  'Lampe',
+);
 await request('riddleSecrets/second/answer', 'GET', undefined, 401, 'other-player');
 await request('riddleSecrets/first/answer', 'GET', undefined, 401, 'unnamed');
 await request('game/settings', 'PATCH', { mode: 'individual' }, 200, admin);
