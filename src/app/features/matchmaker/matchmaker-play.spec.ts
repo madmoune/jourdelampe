@@ -157,6 +157,32 @@ describe('gabarit Matchmaker', () => {
     expect(marks()[1]).toBe('');
   });
 
+  it('confirme les deux index numériques et indique quand extraire les lettres', async () => {
+    const { fixture, page } = await setup();
+    const row = page.querySelector('.song-row')!;
+    const inputs = row.querySelectorAll<HTMLInputElement>('.letter-field input');
+    const marks = () =>
+      [...row.querySelectorAll('.letter-mark [aria-hidden]')].map((mark) => mark.textContent ?? '');
+    const [startIndex, endIndex] = MATCHMAKER_ARTIST_INDICES[0]!;
+
+    inputs[0]!.value = String(startIndex);
+    inputs[0]!.dispatchEvent(new Event('input', { bubbles: true }));
+    inputs[1]!.value = String(endIndex);
+    inputs[1]!.dispatchEvent(new Event('input', { bubbles: true }));
+    await fixture.whenStable();
+
+    expect(marks()).toEqual(['✓', '✓']);
+    expect(row.querySelector('.extraction-feedback')?.textContent?.trim()).toBe(
+      'C’est le temps d’extraire les lettres.',
+    );
+
+    inputs[1]!.value = '2';
+    inputs[1]!.dispatchEvent(new Event('input', { bubbles: true }));
+    await fixture.whenStable();
+    expect(marks()).toEqual([]);
+    expect(row.querySelector('.extraction-feedback')).toBeNull();
+  });
+
   it('affiche 14 débuts et 14 fins, dont la phrase de Britney Spears', async () => {
     const { page } = await setup();
     const starts = page.querySelectorAll('.match-left .match-text');
@@ -229,11 +255,11 @@ describe('gabarit Matchmaker', () => {
     }
   });
 
-  it('affiche un crochet vert pour une association qui traverse les deux bons indices', async () => {
+  it('n’affiche pas de feedback positif pour une bonne association isolée', async () => {
     const { fixture, page } = await setup();
     const left = page.querySelectorAll<HTMLButtonElement>('.match-left');
     const right = page.querySelectorAll<HTMLButtonElement>('.match-right');
-    const marks = () => page.querySelectorAll('.connection-mark [aria-hidden]');
+    const marks = () => page.querySelectorAll('.connection-mark');
 
     left[0].click();
     right[1].click();
@@ -244,9 +270,30 @@ describe('gabarit Matchmaker', () => {
     left[0].click();
     right[MATCHMAKER_CLUES[0].endRow].click();
     await fixture.whenStable();
-    expect(marks()).toHaveLength(1);
-    expect(marks()[0]?.textContent).toBe('✓');
-    expect(page.querySelector('.pair-lines line.correct')).not.toBeNull();
+    expect(marks()).toHaveLength(0);
+    expect(page.querySelector('.pair-lines line.correct')).toBeNull();
+    expect(page.querySelectorAll('.match-item.correct')).toHaveLength(0);
+    expect(page.querySelector('.pairing-feedback')).toBeNull();
+  });
+
+  it('affiche le feedback positif seulement lorsque toutes les associations sont bonnes', async () => {
+    const { fixture, page } = await setup();
+    const left = page.querySelectorAll<HTMLButtonElement>('.match-left');
+    const right = page.querySelectorAll<HTMLButtonElement>('.match-right');
+
+    for (const [startRow, { endRow }] of MATCHMAKER_CLUES.entries()) {
+      left[startRow].click();
+      right[endRow].click();
+    }
+    await fixture.whenStable();
+
+    expect(page.querySelectorAll('.pair-lines line.correct')).toHaveLength(
+      MATCHMAKER_CLUES.length,
+    );
+    expect(page.querySelectorAll('.match-item.correct')).toHaveLength(MATCHMAKER_CLUES.length * 2);
+    expect(page.querySelector('.pairing-feedback')?.textContent?.trim()).toBe(
+      'Toutes les associations sont correctes.',
+    );
   });
 
   it('relie un point gauche à un point droit et remplace une connexion existante', async () => {

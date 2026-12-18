@@ -50,9 +50,9 @@
             <span class="letter-entry">
               <input
                 type="text"
-                inputmode="text"
+                inputmode="numeric"
                 autocomplete="off"
-                autocapitalize="characters"
+                autocapitalize="off"
                 spellcheck="false"
                 [value]="song.startEntry"
                 [readOnly]="solved()"
@@ -72,9 +72,9 @@
             <span class="letter-entry">
               <input
                 type="text"
-                inputmode="text"
+                inputmode="numeric"
                 autocomplete="off"
-                autocapitalize="characters"
+                autocapitalize="off"
                 spellcheck="false"
                 [value]="song.endEntry"
                 [readOnly]="solved()"
@@ -88,6 +88,11 @@
               </span>
             </span>
           </label>
+          @if (extractionReady()[index]) {
+            <span class="extraction-feedback" role="status">
+              C’est le temps d’extraire les lettres.
+            </span>
+          }
         </div>
       }
     </div>
@@ -115,7 +120,7 @@
               [attr.y1]="lineY(pair.left)"
               x2="100"
               [attr.y2]="lineY(pair.right)"
-              [class.correct]="isCorrectPair(pair)"
+              [class.correct]="allPairsCorrect() && isCorrectPair(pair)"
             />
           }
         </svg>
@@ -133,7 +138,7 @@
           [style.grid-row]="index + 2"
           [class.selected]="selectedLeft() === index"
           [class.connected]="pair"
-          [class.correct]="pair && isCorrectPair(pair)"
+          [class.correct]="pair && allPairsCorrect() && isCorrectPair(pair)"
           [attr.aria-pressed]="selectedLeft() === index"
           [disabled]="solved()"
           (click)="selectLeft(index)"
@@ -145,12 +150,6 @@
             <span class="connection-number"
               >↔ {{ (pair.right + 1).toString().padStart(2, '0') }}</span
             >
-            @if (isCorrectPair(pair)) {
-              <span class="connection-mark" role="status">
-                <span aria-hidden="true">✓</span>
-                <span class="sr-only">Association et indices corrects</span>
-              </span>
-            }
           }
           <span class="match-dot" aria-hidden="true"></span>
         </button>
@@ -162,7 +161,7 @@
           class="match-item match-right"
           [style.grid-row]="index + 2"
           [class.connected]="pair"
-          [class.correct]="pair && isCorrectPair(pair)"
+          [class.correct]="pair && allPairsCorrect() && isCorrectPair(pair)"
           [attr.aria-pressed]="!!pair"
           [disabled]="solved()"
           (click)="selectRight(index)"
@@ -179,6 +178,11 @@
         </button>
       }
     </div>
+    @if (allPairsCorrect()) {
+      <p class="pairing-feedback" role="status" aria-live="polite">
+        Toutes les associations sont correctes.
+      </p>
+    }
     <div class="pairing-actions">
       <button
         type="button"

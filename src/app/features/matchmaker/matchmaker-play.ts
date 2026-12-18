@@ -99,6 +99,13 @@ export class MatchmakerPlay {
   protected readonly pairs = computed(() =>
     this.solved() ? MATCHMAKER_SOLUTION_PAIRS : this.progress().pairs,
   );
+  protected readonly allPairsCorrect = computed(() => {
+    const pairs = this.pairs();
+    return (
+      pairs.length === MATCHMAKER_COUNT &&
+      pairs.every(({ left, right }) => MATCHMAKER_CLUES[left]?.endRow === right)
+    );
+  });
   protected readonly correctArtists = computed(() =>
     this.songs().map(({ artist }, index) =>
       MATCHMAKER_ARTISTS[index].includes(normalizeAnswer(artist)),
@@ -125,6 +132,12 @@ export class MatchmakerPlay {
   );
   protected readonly correctEnds = computed(() =>
     this.correctLetterPairs().map(({ start, end }) => start && end),
+  );
+  protected readonly extractionReady = computed(() =>
+    this.songs().map(({ startEntry, endEntry }, index) => {
+      const [startIndex, endIndex] = MATCHMAKER_ARTIST_INDICES[index] ?? [0, 0];
+      return matchesNumericIndex(startEntry, startIndex) && matchesNumericIndex(endEntry, endIndex);
+    }),
   );
   protected readonly selectedLeft = signal<number | null>(null);
   protected readonly leftTexts = MATCHMAKER_CLUES.map((clue) => clue.start);
@@ -306,6 +319,12 @@ function matchesArtistIndex(
 ): boolean {
   const normalized = normalizeAnswer(value);
   if (!normalized || index < 1) return false;
+  if (matchesNumericIndex(value, index)) return true;
   const position = fromEnd ? artist.length - index : index - 1;
   return normalized === artist[position];
+}
+
+function matchesNumericIndex(value: string, index: number): boolean {
+  const trimmed = value.trim();
+  return index > 0 && /^\d+$/u.test(trimmed) && Number(trimmed) === index;
 }
