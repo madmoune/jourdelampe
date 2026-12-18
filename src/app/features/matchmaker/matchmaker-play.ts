@@ -48,6 +48,7 @@ interface MatchmakerPair {
 interface MatchmakerProgress {
   readonly songs: readonly MatchmakerSongEntry[];
   readonly pairs: readonly MatchmakerPair[];
+  readonly indicesConfirmed: boolean;
 }
 
 const MATCHMAKER_SOLUTION_PAIRS: readonly MatchmakerPair[] = MATCHMAKER_CLUES.map(
@@ -133,15 +134,12 @@ export class MatchmakerPlay {
   protected readonly correctEnds = computed(() =>
     this.correctLetterPairs().map(({ start, end }) => start && end),
   );
+  protected readonly indicesConfirmed = computed(() => {
+    const progress = this.progress();
+    return progress.indicesConfirmed || allNumericIndicesCorrect(progress.songs);
+  });
   protected readonly allIndicesCorrect = computed(() => {
-    const songs = this.songs();
-    return (
-      songs.length === MATCHMAKER_COUNT &&
-      songs.every(({ startEntry, endEntry }, index) => {
-        const [startIndex, endIndex] = MATCHMAKER_ARTIST_INDICES[index] ?? [0, 0];
-        return matchesNumericIndex(startEntry, startIndex) && matchesNumericIndex(endEntry, endIndex);
-      })
-    );
+    return this.indicesConfirmed();
   });
   protected readonly selectedLeft = signal<number | null>(null);
   protected readonly leftTexts = MATCHMAKER_CLUES.map((clue) => clue.start);
@@ -173,7 +171,31 @@ export class MatchmakerPlay {
     const entry = next[index];
     if (!entry) return;
     next[index] = { ...entry, [field]: value };
-    this.save({ ...this.progress(), songs: next });
+    const progress = this.progress();
+    const newlyConfirmed = !progress.indicesConfirmed && allNumericIndicesCorrect(next);
+    this.save({
+      ...progress,
+      songs: newlyConfirmed ? clearIndexEntries(next) : next,
+      indicesConfirmed: progress.indicesConfirmed || newlyConfirmed,
+    });
+  }
+
+  protected extractionIndexText(index: number): string {
+    const [startIndex, endIndex] = MATCHMAKER_ARTIST_INDICES[index] ?? [0, 0];
+    return `${startIndex} · ${endIndex}`;
+  }
+
+  protected extractionIndexLabel(index: number): string {
+    const [startIndex, endIndex] = MATCHMAKER_ARTIST_INDICES[index] ?? [0, 0];
+    return `Indices d’extraction : ${startIndex} du début et ${endIndex} de la fin`;
+  }
+
+  protected indexEntryValue(
+    song: MatchmakerSongEntry,
+    field: 'startEntry' | 'endEntry',
+  ): string | null {
+    const value = song[field];
+    return value || (this.indicesConfirmed() ? null : '');
   }
 
   protected selectLeft(index: number): void {
@@ -269,7 +291,9 @@ export class MatchmakerPlay {
         string,
         unknown
       > | null;
-      if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return { songs, pairs: [] };
+      if (!raw || typeof raw !== 'object' || Array.isArray(raw)) {
+        return { songs, pairs: [], indicesConfirmed: false };
+      }
       const savedSongs = Array.isArray(raw['songs']) ? raw['songs'] : [];
       const restoredSongs = songs.map((song, index) => {
         const saved = savedSongs[index];
@@ -308,11 +332,30 @@ export class MatchmakerPlay {
         usedRight.add(right);
         pairs.push({ left, right });
       }
-      return { songs: restoredSongs, pairs };
+      const numericIndicesReady = allNumericIndicesCorrect(restoredSongs);
+      return {
+        songs: numericIndicesReady ? clearIndexEntries(restoredSongs) : restoredSongs,
+        pairs,
+        indicesConfirmed: raw['indicesConfirmed'] === true || numericIndicesReady,
+      };
     } catch {
-      return { songs, pairs: [] };
+      return { songs, pairs: [], indicesConfirmed: false };
     }
   }
+}
+
+function allNumericIndicesCorrect(songs: readonly MatchmakerSongEntry[]): boolean {
+  return (
+    songs.length === MATCHMAKER_COUNT &&
+    songs.every(({ startEntry, endEntry }, index) => {
+      const [startIndex, endIndex] = MATCHMAKER_ARTIST_INDICES[index] ?? [0, 0];
+      return matchesNumericIndex(startEntry, startIndex) && matchesNumericIndex(endEntry, endIndex);
+    })
+  );
+}
+
+function clearIndexEntries(songs: readonly MatchmakerSongEntry[]): readonly MatchmakerSongEntry[] {
+  return songs.map((song) => ({ ...song, startEntry: '', endEntry: '' }));
 }
 
 function matchesArtistIndex(

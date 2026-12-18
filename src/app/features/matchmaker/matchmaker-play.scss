@@ -128,8 +128,18 @@ input {
   font-size: 16px;
 }
 
+.artist-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  min-width: 0;
+}
+
 .artist-entry {
   position: relative;
+  flex: 1 1 120px;
+  min-width: 0;
 }
 
 .artist-entry input {
@@ -148,6 +158,13 @@ input {
   font-weight: 700;
   line-height: 1;
   pointer-events: none;
+}
+
+.extraction-indices {
+  flex: 0 0 auto;
+  color: #d9f58a;
+  font: bold 13px/1.2 monospace;
+  white-space: nowrap;
 }
 
 .letter-mark {

@@ -157,7 +157,7 @@ describe('gabarit Matchmaker', () => {
     expect(marks()[1]).toBe('');
   });
 
-  it('confirme les deux index numériques et indique quand extraire les lettres', async () => {
+  it('confirme les deux index numériques puis libère les cases pour les lettres', async () => {
     const { fixture, page } = await setup();
     const row = page.querySelector('.song-row')!;
     const inputs = row.querySelectorAll<HTMLInputElement>('.letter-field input');
@@ -182,11 +182,32 @@ describe('gabarit Matchmaker', () => {
       rowInputs[0]!.dispatchEvent(new Event('input', { bubbles: true }));
       rowInputs[1]!.value = String(rowEndIndex);
       rowInputs[1]!.dispatchEvent(new Event('input', { bubbles: true }));
+      await fixture.whenStable();
     }
     await fixture.whenStable();
+    expect(
+      [...page.querySelectorAll<HTMLInputElement>('.letter-field input')].map(
+        (input) => input.value,
+      ),
+    ).toEqual(Array(MATCHMAKER_ARTISTS.length * 2).fill(''));
+    expect(page.querySelectorAll('.extraction-indices')).toHaveLength(MATCHMAKER_ARTISTS.length);
+    expect(
+      page.querySelector('.extraction-indices [aria-hidden="true"]')?.textContent?.trim(),
+    ).toBe('3 · 1');
+    expect(
+      rows[0]!.querySelector<HTMLInputElement>('.letter-field input')?.getAttribute('inputmode'),
+    ).toBe('text');
     expect(page.querySelector('.extraction-feedback')?.textContent?.trim()).toBe(
       'C’est le temps d’extraire les lettres.',
     );
+
+    const firstRowInputs = rows[0]!.querySelectorAll<HTMLInputElement>('.letter-field input');
+    firstRowInputs[0]!.value = 'C';
+    firstRowInputs[0]!.dispatchEvent(new Event('input', { bubbles: true }));
+    firstRowInputs[1]!.value = 'E';
+    firstRowInputs[1]!.dispatchEvent(new Event('input', { bubbles: true }));
+    await fixture.whenStable();
+    expect(marks()).toEqual(['✓', '✓']);
   });
 
   it('affiche 14 débuts et 14 fins, dont la phrase de Britney Spears', async () => {
@@ -293,9 +314,7 @@ describe('gabarit Matchmaker', () => {
     }
     await fixture.whenStable();
 
-    expect(page.querySelectorAll('.pair-lines line.correct')).toHaveLength(
-      MATCHMAKER_CLUES.length,
-    );
+    expect(page.querySelectorAll('.pair-lines line.correct')).toHaveLength(MATCHMAKER_CLUES.length);
     expect(page.querySelectorAll('.match-item.correct')).toHaveLength(MATCHMAKER_CLUES.length * 2);
     expect(page.querySelector('.pairing-feedback')?.textContent?.trim()).toBe(
       'Toutes les associations sont correctes.',
