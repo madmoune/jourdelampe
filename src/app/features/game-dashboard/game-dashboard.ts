@@ -40,6 +40,7 @@ export class GameDashboard {
   protected readonly resetText = signal('');
   protected readonly playerToRemove = signal<{ id: string; name: string } | null>(null);
   protected readonly riddleStatusChange = signal<RiddleStatusChange | null>(null);
+  protected readonly revealedRiddleAnswers = signal<ReadonlySet<string>>(new Set());
   protected readonly syncState = computed<'live' | 'loading' | 'error'>(() => {
     if (this.store.error() || this.store.game.error()) return 'error';
     if (this.store.loading() || !this.store.game.ready()) return 'loading';
@@ -75,6 +76,21 @@ export class GameDashboard {
       await this.store.logout();
       this.cancelReset();
       this.cancelRiddleStatusChange();
+      this.revealedRiddleAnswers.set(new Set());
+    });
+  }
+
+  protected isRiddleAnswerVisible(id: string): boolean {
+    return this.revealedRiddleAnswers().has(id);
+  }
+
+  protected toggleRiddleAnswer(id: string): void {
+    if (this.busy()) return;
+    this.revealedRiddleAnswers.update((revealed) => {
+      const next = new Set(revealed);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
     });
   }
 

@@ -118,7 +118,7 @@ describe('tableau de bord protégé et confirmations de remise à zéro', () => 
     return { fixture, page, store, reset, removePlayer, click, type, participants, riddles };
   }
 
-  it('ne rend pas les réponses avant la connexion et affiche tous les joueurs après celle-ci', async () => {
+  it('ne rend pas les réponses avant la connexion et les cache derrière un bouton ensuite', async () => {
     const { fixture, page, type, click, store } = await setup();
     expect(page.textContent).not.toContain('Réponse secrète');
     expect(page.textContent).not.toContain('Alice Roy');
@@ -127,11 +127,21 @@ describe('tableau de bord protégé et confirmations de remise à zéro', () => 
     click('Ouvrir le tableau de bord');
     await fixture.whenStable();
     expect(store.login).toHaveBeenCalledWith('test-password');
-    expect(page.textContent).toContain('Réponse secrète');
+    expect(page.textContent).not.toContain('Réponse secrète');
     expect(page.textContent).toContain('Alice Roy');
     expect(page.textContent).toContain('Bob Tremblay');
     expect(page.textContent).toContain('Charlie Sans-réussite');
     expect(page.querySelector('time')?.textContent).toContain('18:00:00');
+    const answerButton = page.querySelector<HTMLButtonElement>('.answer-toggle')!;
+    expect(answerButton.textContent).toContain('Afficher la réponse');
+    answerButton.click();
+    await fixture.whenStable();
+    expect(answerButton.getAttribute('aria-expanded')).toBe('true');
+    expect(answerButton.textContent).toContain('Masquer la réponse');
+    expect(page.textContent).toContain('Réponse secrète');
+    answerButton.click();
+    await fixture.whenStable();
+    expect(page.textContent).not.toContain('Réponse secrète');
     click('Se déconnecter');
     await fixture.whenStable();
     expect(page.textContent).not.toContain('Réponse secrète');
@@ -181,7 +191,8 @@ describe('tableau de bord protégé et confirmations de remise à zéro', () => 
     expect(cards).toHaveLength(2);
     expect(cards[1].querySelector('h3')?.textContent).toBe('Le début de la fin');
     expect(cards[1].querySelector('.badge')?.textContent).toContain('Non résolue');
-    expect(cards[1].querySelector('.secret-answer')?.textContent).toContain('À définir');
+    expect(cards[1].querySelector('.answer-toggle')?.textContent).toContain('Afficher la réponse');
+    expect(cards[1].querySelector('.secret-answer')).toBeNull();
     for (const player of page.querySelectorAll<HTMLElement>('.player-card')) {
       expect(player.querySelector('progress')?.max).toBe(2);
       expect(player.querySelector('.player-riddles')?.textContent).toContain('Le début de la fin');

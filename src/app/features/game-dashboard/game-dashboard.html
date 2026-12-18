@@ -221,10 +221,26 @@
                   }}
                 </span>
               </div>
-              <p class="secret-answer">
-                <span>Réponse</span
-                ><strong>{{ store.secrets()[riddle.id]?.answer ?? 'À définir' }}</strong>
-              </p>
+              <div class="riddle-answer">
+                <button
+                  type="button"
+                  class="secondary answer-toggle"
+                  [attr.aria-expanded]="isRiddleAnswerVisible(riddle.id)"
+                  [attr.aria-controls]="'riddle-answer-' + riddle.id"
+                  [disabled]="busy()"
+                  (click)="toggleRiddleAnswer(riddle.id)"
+                >
+                  {{
+                    isRiddleAnswerVisible(riddle.id) ? 'Masquer la réponse' : 'Afficher la réponse'
+                  }}
+                </button>
+                @if (isRiddleAnswerVisible(riddle.id)) {
+                  <p class="secret-answer" [id]="'riddle-answer-' + riddle.id">
+                    <span>Réponse</span
+                    ><strong>{{ store.secrets()[riddle.id]?.answer ?? 'À définir' }}</strong>
+                  </p>
+                }
+              </div>
               @if (riddle.solutions.length) {
                 <ul class="solutions">
                   @for (solution of riddle.solutions; track solution.participantId) {

@@ -279,6 +279,21 @@ button.mode-option[aria-pressed='true'] {
 .secret-answer strong {
   font-size: 19px;
 }
+.riddle-answer {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+.answer-toggle {
+  flex: 0 0 auto;
+  min-height: 36px;
+  padding: 7px 12px;
+  font-size: 12px;
+}
+.riddle-answer .secret-answer {
+  flex: 1 1 auto;
+}
 .solutions {
   list-style: none;
   padding: 0;
