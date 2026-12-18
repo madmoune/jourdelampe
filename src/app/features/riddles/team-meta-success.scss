@@ -1,0 +1,90 @@
+:host {
+  color: #ece4f3;
+}
+
+dialog {
+  color: #ece4f3;
+  background: #21182e;
+  border: 2px solid #b8d079;
+  padding: clamp(16px, 4vw, 32px);
+  max-width: 500px;
+  max-height: calc(100dvh - 32px);
+  width: calc(100% - 32px);
+  box-shadow: 0 20px 90px #0008;
+  overflow-wrap: anywhere;
+}
+
+dialog::backdrop {
+  background: #080411c9;
+  backdrop-filter: blur(4px);
+}
+
+dialog h2 {
+  color: #efdfbd;
+  font:
+    30px/1.2 Georgia,
+    serif;
+  margin: 14px 0;
+}
+
+.success-icon {
+  width: 48px;
+  height: 48px;
+  color: #dcff79;
+  border: 1px solid #9dbd5a;
+  background: #344424;
+  font-size: 28px;
+  text-align: center;
+}
+
+.eyebrow {
+  color: #b8d079;
+  letter-spacing: 0.12em;
+  font-size: 11px;
+}
+
+.success-reply {
+  color: #dcff79;
+  line-height: 1.65;
+}
+
+.dialog-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 24px;
+}
+
+button,
+.dialog-actions a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 46px;
+  padding: 10px 18px;
+  border: 2px outset #d5ed8b;
+  background: #d5ed8b;
+  color: #202a12;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+  text-decoration: none;
+}
+
+.secondary {
+  background: transparent;
+  color: #e7ddec;
+  border: 1px solid #857292;
+}
+
+button:focus-visible,
+a:focus-visible {
+  outline: 2px solid #dcff79;
+  outline-offset: 3px;
+}
+
+@media (max-width: 600px) {
+  .dialog-actions > * {
+    flex: 1 1 100%;
+  }
+}

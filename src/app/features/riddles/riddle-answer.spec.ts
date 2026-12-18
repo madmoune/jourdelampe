@@ -164,7 +164,7 @@ describe('réponse finale sans historique et fenêtre de succès', () => {
   });
 
   it('ouvre le popup du méta pour tous les joueurs après une résolution d’équipe', async () => {
-    const { fixture, page, riddles } = await setup(false, false, true, 'bob', 'team');
+    const { fixture, page, riddles } = await setup(false, true, true, 'bob', 'team');
     fixture.componentRef.setInput('riddleId', 'meta');
     fixture.componentRef.setInput('previewTitle', 'Hommage à mon père (méta)');
     await fixture.whenStable();

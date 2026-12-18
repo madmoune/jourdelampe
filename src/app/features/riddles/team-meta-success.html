@@ -1,0 +1,18 @@
+<dialog
+  #successDialog
+  class="team-meta-success-dialog"
+  aria-labelledby="team-meta-success-title"
+  (cancel)="close()"
+  (close)="visible.set(false)"
+>
+  <div class="success-icon" aria-hidden="true">✓</div>
+  <p class="eyebrow">RÉPONSE VALIDÉE</p>
+  <h2 id="team-meta-success-title">Énigme résolue, {{ name() }}.</h2>
+  @if (visible()) {
+    <p class="success-reply">{{ message() }}</p>
+  }
+  <div class="dialog-actions">
+    <a [routerLink]="listPath" fragment="dossiers" (click)="close()">Retour aux énigmes</a>
+    <button type="button" class="secondary" (click)="close()">Rester ici</button>
+  </div>
+</dialog>

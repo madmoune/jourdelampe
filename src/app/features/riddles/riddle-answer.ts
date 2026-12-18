@@ -122,7 +122,7 @@ export class RiddleAnswer {
       this.success.set(false);
     });
     effect(() => {
-      if (!this.teamMetaSolved()) return;
+      if (!this.preview || !this.teamMetaSolved()) return;
       this.feedback.set({ correct: true, text: this.replies.correctAnswer(META_ID) });
       this.success.set(true);
     });
@@ -153,7 +153,9 @@ export class RiddleAnswer {
           : this.replies.wrongAnswer(this.name(), { riddleId: this.riddleId(), answer }),
       });
       this.draft.set('');
-      this.success.set(correct);
+      const teamMetaUsesGlobalPopup =
+        this.riddleId() === META_ID && this.game.mode() === 'team' && !this.preview;
+      this.success.set(correct && !teamMetaUsesGlobalPopup);
     } catch (error: unknown) {
       if (context === this.context())
         this.feedback.set({
