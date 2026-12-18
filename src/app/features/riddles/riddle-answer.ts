@@ -18,7 +18,7 @@ import { ParticipantStore } from './participant-store';
 import { RiddleAttempts } from './riddle-attempts';
 import { RiddleSubmissions } from './riddle-submissions';
 import { RiddleReplies } from './riddle-replies';
-import { RIDDLE_LIST_PATH } from './riddle-pages';
+import { META_ID, RIDDLE_LIST_PATH } from './riddle-pages';
 import { RIDDLE_PREVIEW, RIDDLE_PREVIEW_PATH } from './riddle-release';
 
 @Component({
@@ -67,11 +67,19 @@ export class RiddleAnswer {
         : undefined),
   );
   protected readonly name = computed(() => this.participants.participant()?.name ?? '');
+  private readonly teamMetaSolved = computed(
+    () =>
+      this.riddleId() === META_ID &&
+      this.game.mode() === 'team' &&
+      (this.riddle()?.solutions.length ?? 0) > 0,
+  );
   protected readonly solved = computed(
     () =>
-      this.riddle()?.solutions.some(
+      this.teamMetaSolved() ||
+      (this.riddle()?.solutions.some(
         (solution) => solution.participantId === this.participants.participant()?.id,
-      ) ?? false,
+      ) ??
+        false),
   );
   protected readonly canEnterAnswer = computed(
     () => this.game.ready() && !!this.game.round() && !!this.riddle(),
@@ -112,6 +120,11 @@ export class RiddleAnswer {
       this.draft.set('');
       this.feedback.set(null);
       this.success.set(false);
+    });
+    effect(() => {
+      if (!this.teamMetaSolved()) return;
+      this.feedback.set({ correct: true, text: this.replies.correctAnswer(META_ID) });
+      this.success.set(true);
     });
     afterRenderEffect(() => {
       const dialog = this.dialog()?.nativeElement;

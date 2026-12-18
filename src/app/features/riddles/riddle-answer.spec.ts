@@ -11,8 +11,25 @@ import { RIDDLE_PREVIEW } from './riddle-release';
 describe('réponse finale sans historique et fenêtre de succès', () => {
   afterEach(() => localStorage.clear());
 
-  async function setup(solved = false, preview = false, includeRiddle = true) {
+  async function setup(
+    solved = false,
+    preview = false,
+    includeRiddle = true,
+    participantId = 'alice',
+    mode: 'individual' | 'team' = 'individual',
+  ) {
     const round = signal({ id: 'one', resetAt: 1 });
+    const riddles = signal(
+      includeRiddle
+        ? [
+            {
+              id: 'a',
+              title: 'Lampe',
+              solutions: solved ? [{ participantId: 'alice' }] : [],
+            },
+          ]
+        : [],
+    );
     let confirm!: (correct: boolean) => void;
     const submit = vi.fn(
       () =>
@@ -44,22 +61,18 @@ describe('réponse finale sans historique et fenêtre de succès', () => {
             ready: signal(true),
             error: signal(''),
             round,
-            riddles: signal(
-              includeRiddle
-                ? [
-                    {
-                      id: 'a',
-                      title: 'Lampe',
-                      solutions: solved ? [{ participantId: 'alice' }] : [],
-                    },
-                  ]
-                : [],
-            ),
+            mode: signal<'individual' | 'team'>(mode),
+            riddles,
           },
         },
         {
           provide: ParticipantStore,
-          useValue: { participant: signal({ id: 'alice', name: 'Alice Roy' }) },
+          useValue: {
+            participant: signal({
+              id: participantId,
+              name: participantId === 'bob' ? 'Bob Tremblay' : 'Alice Roy',
+            }),
+          },
         },
         { provide: RiddleSubmissions, useValue: { submit } },
         { provide: RiddleAttempts, useValue: { attempts } },
@@ -84,6 +97,7 @@ describe('réponse finale sans historique et fenêtre de succès', () => {
       page,
       round,
       attempts,
+      riddles,
       confirm: (correct: boolean) => confirm(correct),
       input,
       send,
@@ -147,6 +161,29 @@ describe('réponse finale sans historique et fenêtre de succès', () => {
     ]);
     await fixture.whenStable();
     expect(page.querySelector<HTMLInputElement>('input[readonly]')?.value).toBe('Lampe');
+  });
+
+  it('ouvre le popup du méta pour tous les joueurs après une résolution d’équipe', async () => {
+    const { fixture, page, riddles } = await setup(false, false, true, 'bob', 'team');
+    fixture.componentRef.setInput('riddleId', 'meta');
+    fixture.componentRef.setInput('previewTitle', 'Hommage à mon père (méta)');
+    await fixture.whenStable();
+    expect(page.querySelector('dialog')!.open).toBe(false);
+
+    riddles.set([
+      {
+        id: 'meta',
+        title: 'Hommage à mon père (méta)',
+        solutions: [{ participantId: 'alice' }],
+      },
+    ]);
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    expect(page.querySelector('form')).toBeNull();
+    expect(page.querySelector('dialog')!.open).toBe(true);
+    expect(page.querySelector('.success-reply')?.textContent).toContain('Félicitations!');
+    expect(page.querySelector('.success-reply')?.textContent).toContain('party et le monde');
   });
   it('ne montre pas le popup pour une réponse incorrecte', async () => {
     const { fixture, page, send, confirm } = await setup();
