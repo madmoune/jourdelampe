@@ -6,6 +6,11 @@
     <button type="button" class="clear-grid" [disabled]="!hasLetters()" (click)="clearGrid()">
       Vider la grille
     </button>
+    @if (allWordsFilled()) {
+      <p class="grid-success" role="status" aria-live="polite">
+        <strong>Grille validée.</strong> C’est le temps d’extraire la réponse.
+      </p>
+    }
     <div class="scroll-grid" role="region" aria-label="Grille du méta">
       @for (context of [storageKey()]; track context) {
         <div class="board" [style.--columns]="width">
@@ -40,11 +45,6 @@
         </div>
       }
     </div>
-    @if (allWordsFilled()) {
-      <p class="grid-success" role="status" aria-live="polite">
-        <strong>Grille validée.</strong> C’est le temps d’extraire la réponse.
-      </p>
-    }
   </div>
 
   <aside class="clues" aria-label="Indices des mots croisés">

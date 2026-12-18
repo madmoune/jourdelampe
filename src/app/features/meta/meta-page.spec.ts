@@ -123,6 +123,10 @@ describe('page du méta', () => {
     const success = page.querySelector('.grid-success');
     expect(success?.textContent).toContain('Grille validée');
     expect(success?.textContent).toContain('extraire la réponse');
+    expect(
+      success!.compareDocumentPosition(page.querySelector('.scroll-grid')!) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
 
     cells[0]!.value = '';
     cells[0]!.dispatchEvent(new Event('input', { bubbles: true }));
