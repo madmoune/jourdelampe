@@ -223,8 +223,16 @@ export class MetaGrid {
   }
 
   protected moveFocus(event: KeyboardEvent, index: number): void {
-    if (event.isComposing || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey)
+    if (event.isComposing || event.altKey || event.ctrlKey || event.metaKey) return;
+    if (event.key === 'Tab') {
+      const next = this.step(index, event.shiftKey ? -1 : 1);
+      if (next !== undefined) {
+        event.preventDefault();
+        this.focus(next);
+      }
       return;
+    }
+    if (event.shiftKey) return;
     const arrow = ARROWS[event.key];
     if (arrow) {
       event.preventDefault();

@@ -93,6 +93,21 @@ describe('page du méta', () => {
     expect(page.querySelector<HTMLInputElement>('#meta-cell-116')?.value).toBe('EXA');
   });
 
+  it('avance entre les cases avec TAB sans déplacer le focus vers les énoncés', async () => {
+    const harness = await RouterTestingHarness.create();
+    await harness.navigateByUrl('/apercu-ia/enigmes/hommage-a-mon-pere', MetaPage);
+    const page = harness.routeNativeElement!;
+    const first = page.querySelector<HTMLInputElement>('#meta-cell-8')!;
+
+    first.focus();
+    const tab = new KeyboardEvent('keydown', { key: 'Tab', cancelable: true });
+    first.dispatchEvent(tab);
+
+    expect(tab.defaultPrevented).toBe(true);
+    expect(document.activeElement?.id).toBe('meta-cell-26');
+    expect(document.activeElement?.tagName).toBe('INPUT');
+  });
+
   it.each([
     ['', 'T'],
     ['T', 'T'],
