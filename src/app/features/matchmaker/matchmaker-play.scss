@@ -129,16 +129,16 @@ input {
 }
 
 .artist-row {
-  display: flex;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
-  flex-wrap: wrap;
   gap: 8px;
   min-width: 0;
 }
 
 .artist-entry {
   position: relative;
-  flex: 1 1 120px;
+  width: 100%;
   min-width: 0;
 }
 

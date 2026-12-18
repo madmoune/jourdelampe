@@ -197,6 +197,9 @@ describe('gabarit Matchmaker', () => {
     expect(
       rows[0]!.querySelector<HTMLInputElement>('.letter-field input')?.getAttribute('inputmode'),
     ).toBe('text');
+    expect(
+      rows[0]!.querySelector<HTMLInputElement>('.letter-field input')?.getAttribute('placeholder'),
+    ).toBeNull();
     expect(page.querySelector('.extraction-feedback')?.textContent?.trim()).toBe(
       'C’est le temps d’extraire les lettres.',
     );
