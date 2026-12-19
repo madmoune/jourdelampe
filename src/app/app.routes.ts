@@ -23,6 +23,13 @@ import {
 } from './features/riddles/riddle-pages';
 import { requireRiddleRelease, RIDDLE_PREVIEW } from './features/riddles/riddle-release';
 
+const teamProgressRoute: Route = {
+  path: 'avancement-equipe',
+  title: 'Avancement de l’équipe — Le Jour de l’AI',
+  loadComponent: () =>
+    import('./features/riddles/team-progress').then((module) => module.TeamProgress),
+};
+
 function puzzleRoute(id: keyof typeof RIDDLE_PAGES, loadComponent: Route['loadComponent']): Route {
   const page = RIDDLE_PAGES[id];
   return { path: page.path.slice(1), title: `${page.title} — Le Jour de l’AI`, loadComponent };
@@ -109,12 +116,6 @@ const riddleRoutes: Routes = [
     title: 'Les énigmes — Le Jour de l’AI',
     loadComponent: () => import('./features/riddles/riddle-hub').then((module) => module.RiddleHub),
   },
-  {
-    path: 'avancement-equipe',
-    title: 'Avancement de l’équipe — Le Jour de l’AI',
-    loadComponent: () =>
-      import('./features/riddles/team-progress').then((module) => module.TeamProgress),
-  },
 ];
 
 export const routes: Routes = [
@@ -123,6 +124,7 @@ export const routes: Routes = [
     providers: [{ provide: RIDDLE_PREVIEW, useValue: true }, AiPortalState],
     children: [
       ...riddleRoutes,
+      teamProgressRoute,
       {
         path: '',
         title: 'Le Jour de l’AI — Votre party est en sursis',
@@ -133,6 +135,7 @@ export const routes: Routes = [
   ...riddleRoutes.map((route) =>
     route.redirectTo === undefined ? { ...route, canMatch: [requireRiddleRelease] } : route,
   ),
+  teamProgressRoute,
   {
     path: 'gestion-enigmes',
     title: `Tableau de bord des énigmes — ${EVENT.name}`,

@@ -29,7 +29,6 @@ const puzzlePaths = [
   '/enigmes-juniors/sudoquoi',
   '/enigmes-juniors/zebra-en-sauce',
   '/enigmes-juniors/hommage-a-mon-pere',
-  '/avancement-equipe',
 ];
 
 function probeRoutes(config: Routes): Routes {
@@ -65,6 +64,15 @@ describe('ouverture publique et liens de prévisualisation', () => {
     await harness.navigateByUrl(path, RouteProbe);
     expect(TestBed.inject(Router).url).toBe('/');
   });
+
+  it.each(['/avancement-equipe', '/apercu-ia/avancement-equipe'])(
+    'ouvre le résumé d’équipe avant l’ouverture des énigmes: %s',
+    async (path) => {
+      const harness = await RouterTestingHarness.create();
+      await harness.navigateByUrl(path, RouteProbe);
+      expect(TestBed.inject(Router).url).toBe(path);
+    },
+  );
 
   it.each(puzzlePaths)('autorise %s dès 17 h à Montréal, soit 22 h UTC', async (path) => {
     vi.mocked(Date.now).mockReturnValue(Date.parse('2026-12-31T22:00:00Z'));
