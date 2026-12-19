@@ -109,6 +109,12 @@ const riddleRoutes: Routes = [
     title: 'Les énigmes — Le Jour de l’AI',
     loadComponent: () => import('./features/riddles/riddle-hub').then((module) => module.RiddleHub),
   },
+  {
+    path: 'avancement-equipe',
+    title: 'Avancement de l’équipe — Le Jour de l’AI',
+    loadComponent: () =>
+      import('./features/riddles/team-progress').then((module) => module.TeamProgress),
+  },
 ];
 
 export const routes: Routes = [

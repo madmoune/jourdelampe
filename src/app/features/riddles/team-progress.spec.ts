@@ -1,0 +1,70 @@
+import { signal } from '@angular/core';
+import { TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
+import { GameStore } from './game-store';
+import { TeamProgress } from './team-progress';
+import { ZEBRA_ID } from './riddle-pages';
+
+describe('résumé de l’avancement de l’équipe', () => {
+  it('affiche les énigmes, les personnes et les heures sans afficher de réponse', async () => {
+    const mode = signal<'team' | 'individual'>('team');
+    const metaUnlocked = signal(false);
+    const riddles = signal([
+      {
+        id: ZEBRA_ID,
+        title: 'Zebra Pretzel',
+        prompt: 'Réponse privée à ne pas afficher',
+        order: 0,
+        solutions: [
+          {
+            participantId: 'alice',
+            participantName: 'Alice',
+            riddleId: ZEBRA_ID,
+            riddleTitle: 'Zebra Pretzel',
+            roundId: 'one',
+            solvedAt: Date.parse('2026-12-31T18:00:00-05:00'),
+          },
+        ],
+      },
+      {
+        id: 'meta',
+        title: 'Hommage à mon père (méta)',
+        prompt: 'Réponse méta privée',
+        order: 8,
+        solutions: [],
+      },
+    ]);
+    TestBed.configureTestingModule({
+      imports: [TeamProgress],
+      providers: [
+        provideRouter([]),
+        {
+          provide: GameStore,
+          useValue: {
+            error: signal(''),
+            ready: signal(true),
+            mode,
+            riddles,
+            teamMetaUnlocked: metaUnlocked,
+          },
+        },
+      ],
+    });
+    const fixture = TestBed.createComponent(TeamProgress);
+    await fixture.whenStable();
+    const page = fixture.nativeElement as HTMLElement;
+
+    expect(page.querySelector('h1')?.textContent).toContain('Avancement de l’équipe');
+    expect(page.querySelectorAll('.progress-card')).toHaveLength(9);
+    expect(page.querySelector('.progress-card')?.textContent).toContain('Alice');
+    expect(page.querySelector('.progress-card time')?.textContent).toContain('18:00:00');
+    expect(page.querySelector('.progress-card.meta')?.textContent).toContain('Verrouillé');
+    expect(page.textContent).not.toContain('Réponse privée à ne pas afficher');
+    expect(page.textContent).not.toContain('Réponse méta privée');
+
+    mode.set('individual');
+    fixture.detectChanges();
+    expect(page.textContent).toContain('Mode individuel actif');
+    expect(page.querySelector('.progress-list')).toBeNull();
+  });
+});

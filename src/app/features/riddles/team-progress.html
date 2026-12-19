@@ -1,0 +1,84 @@
+<div class="puzzle-world">
+  <a class="skip-link" [routerLink]="[]" fragment="team-progress-content"> Aller à l’avancement </a>
+  <div class="puzzle-shell">
+    <header class="puzzle-header">
+      <a [routerLink]="homePath">← Retour aux énigmes</a>
+      <span>AVANCEMENT DE L’ÉQUIPE</span>
+    </header>
+    <main id="team-progress-content" class="puzzle-main" tabindex="-1">
+      <div class="puzzle-heading">
+        <h1>Avancement de l’équipe</h1>
+        <p class="flavor-text">
+          Suivez les énigmes déjà résolues et les membres qui ont trouvé la réponse en premier.
+        </p>
+      </div>
+
+      @if (game.error()) {
+        <p class="feedback error" role="alert">{{ game.error() }}</p>
+      } @else if (!game.ready()) {
+        <p class="feedback" role="status">Chargement de l’avancement…</p>
+      } @else if (game.mode() !== 'team') {
+        <section class="access-notice" aria-label="Avancement d’équipe">
+          <h2>Mode individuel actif</h2>
+          <p>
+            Ce résumé s’affiche lorsque la partie est en mode équipe. Les réussites individuelles
+            sont conservées.
+          </p>
+        </section>
+      } @else {
+        <section class="progress-summary" aria-label="Résumé de la progression">
+          <div>
+            <strong>{{ solvedCount() }} / {{ regularEntries().length }}</strong>
+            <span>énigmes régulières résolues</span>
+          </div>
+          <div [class.unlocked]="game.teamMetaUnlocked()">
+            <strong>{{ game.teamMetaUnlocked() ? 'Méta déverrouillé' : 'Méta verrouillé' }}</strong>
+            <span>Le méta s’ouvre après toutes les énigmes régulières.</span>
+          </div>
+        </section>
+        <p class="privacy-note">Les réponses des énigmes ne sont pas affichées sur cette page.</p>
+        <ol class="progress-list">
+          @for (entry of entries(); track entry.id; let number = $index) {
+            <li
+              class="progress-card"
+              [class.solved]="isSolved(entry)"
+              [class.locked]="isLocked(entry)"
+              [class.meta]="entry.meta"
+            >
+              <div class="progress-card-heading">
+                <span class="progress-number" aria-hidden="true">
+                  {{ (number + 1).toString().padStart(2, '0') }}
+                </span>
+                <div>
+                  <h2>{{ entry.title }}</h2>
+                  <p class="progress-status">{{ status(entry) }}</p>
+                </div>
+              </div>
+
+              @if (isSolved(entry)) {
+                <div class="solver-heading">Résolue par</div>
+                <ul class="solver-list" aria-label="Personnes ayant résolu cette énigme">
+                  @for (solution of entry.solutions; track solution.participantId) {
+                    <li>
+                      <strong>{{ solverName(solution) }}</strong>
+                      <time [attr.datetime]="solution.solvedAt | gameTime: true">{{
+                        solution.solvedAt | gameTime
+                      }}</time>
+                    </li>
+                  }
+                </ul>
+              } @else if (isLocked(entry)) {
+                <p class="progress-note">Les énigmes régulières doivent toutes être résolues.</p>
+              } @else if (entry.configured) {
+                <p class="progress-note">Personne n’a encore résolu cette énigme.</p>
+              } @else {
+                <p class="progress-note">Cette énigme n’est pas encore configurée.</p>
+              }
+            </li>
+          }
+        </ol>
+      }
+    </main>
+    <footer class="puzzle-footer">LE JOUR DE L’AI · AVANCEMENT DE L’ÉQUIPE</footer>
+  </div>
+</div>

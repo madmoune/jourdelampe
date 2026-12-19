@@ -24,16 +24,21 @@
             <h2 id="cheatsheet-banner-title">Cheatsheet</h2>
             <p>Astuces, règles de jeu et codes pour résoudre les énigmes.</p>
           </div>
-          <a
-            class="cheatsheet-link"
-            routerLink="/cheatsheet"
-            [queryParams]="{ retour: router.url }"
-            target="_blank"
-            rel="noopener"
-            aria-label="Consulter la cheatsheet (nouvel onglet)"
-          >
-            Consulter la cheatsheet <span aria-hidden="true">↗</span>
-          </a>
+          <div class="hub-links">
+            <a
+              class="cheatsheet-link"
+              routerLink="/cheatsheet"
+              [queryParams]="{ retour: router.url }"
+              target="_blank"
+              rel="noopener"
+              aria-label="Consulter la cheatsheet (nouvel onglet)"
+            >
+              Consulter la cheatsheet <span aria-hidden="true">↗</span>
+            </a>
+            <a class="cheatsheet-link team-progress-link" [routerLink]="teamProgressPath">
+              Voir l’avancement de l’équipe <span aria-hidden="true">→</span>
+            </a>
+          </div>
         </aside>
         <section id="dossiers" aria-labelledby="dossiers-title" tabindex="-1">
           <h2 id="dossiers-title">Les énigmes</h2>

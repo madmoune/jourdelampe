@@ -30,6 +30,12 @@ h2 {
   margin-bottom: 4px;
 }
 
+.hub-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
 .cheatsheet-banner p {
   margin: 0;
   color: var(--puzzle-muted);

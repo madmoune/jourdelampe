@@ -1,0 +1,176 @@
+:host {
+  display: block;
+}
+
+.access-notice {
+  max-width: 650px;
+  padding: 22px;
+  border: 1px solid var(--puzzle-border);
+  background: var(--puzzle-panel);
+}
+
+.access-notice h2 {
+  margin: 0 0 8px;
+  color: var(--puzzle-title);
+  font:
+    24px/1.2 Georgia,
+    serif;
+}
+
+.access-notice p {
+  margin: 0;
+  color: var(--puzzle-muted);
+}
+
+.progress-summary {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  margin-bottom: 16px;
+}
+
+.progress-summary > div {
+  display: grid;
+  gap: 6px;
+  padding: 18px;
+  border: 1px solid var(--puzzle-border);
+  background: var(--puzzle-panel);
+}
+
+.progress-summary > div.unlocked {
+  border-color: var(--puzzle-accent);
+}
+
+.progress-summary strong {
+  color: var(--puzzle-title);
+  font:
+    26px/1.1 Georgia,
+    serif;
+}
+
+.progress-summary span,
+.privacy-note,
+.progress-note {
+  color: var(--puzzle-muted);
+  font-size: 13px;
+}
+
+.privacy-note {
+  margin: 0 0 18px;
+}
+
+.progress-list {
+  display: grid;
+  gap: 12px;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.progress-card {
+  display: grid;
+  grid-template-columns: minmax(220px, 1fr) minmax(220px, 1fr);
+  gap: 14px 28px;
+  padding: 18px;
+  border: 1px solid var(--puzzle-border);
+  background: #100c23;
+}
+
+.progress-card.solved {
+  border-color: #81936c;
+}
+
+.progress-card.locked {
+  border-color: #6b5b83;
+  opacity: 0.82;
+}
+
+.progress-card-heading {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+}
+
+.progress-number {
+  flex: 0 0 auto;
+  color: var(--puzzle-accent);
+  font: 12px/1.4 monospace;
+}
+
+.progress-card h2 {
+  margin: 0;
+  color: var(--puzzle-title);
+  font:
+    22px/1.2 Georgia,
+    serif;
+}
+
+.progress-status {
+  margin: 7px 0 0;
+  color: var(--puzzle-muted);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.progress-card.solved .progress-status {
+  color: var(--puzzle-accent);
+}
+
+.progress-card.locked .progress-status {
+  color: #d1bfdc;
+}
+
+.solver-heading {
+  align-self: end;
+  color: var(--puzzle-muted);
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.solver-list {
+  grid-column: 2;
+  display: grid;
+  gap: 7px;
+  padding: 0;
+  margin: -5px 0 0;
+  list-style: none;
+}
+
+.solver-list li {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 14px;
+  padding-bottom: 7px;
+  border-bottom: 1px dotted var(--puzzle-divider);
+}
+
+.solver-list strong {
+  color: var(--puzzle-text);
+}
+
+.solver-list time {
+  color: var(--puzzle-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.progress-note {
+  grid-column: 2;
+  align-self: end;
+  margin: 0;
+}
+
+@media (max-width: 700px) {
+  .progress-summary,
+  .progress-card {
+    grid-template-columns: 1fr;
+  }
+
+  .solver-heading,
+  .solver-list,
+  .progress-note {
+    grid-column: 1;
+  }
+}

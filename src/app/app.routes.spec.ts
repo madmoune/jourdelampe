@@ -29,6 +29,7 @@ const puzzlePaths = [
   '/enigmes-juniors/sudoquoi',
   '/enigmes-juniors/zebra-en-sauce',
   '/enigmes-juniors/hommage-a-mon-pere',
+  '/avancement-equipe',
 ];
 
 function probeRoutes(config: Routes): Routes {
@@ -59,24 +60,18 @@ describe('ouverture publique et liens de prévisualisation', () => {
     },
   );
 
-  it.each(puzzlePaths)(
-    'redirige le lien public %s avant l’ouverture',
-    async (path) => {
-      const harness = await RouterTestingHarness.create();
-      await harness.navigateByUrl(path, RouteProbe);
-      expect(TestBed.inject(Router).url).toBe('/');
-    },
-  );
+  it.each(puzzlePaths)('redirige le lien public %s avant l’ouverture', async (path) => {
+    const harness = await RouterTestingHarness.create();
+    await harness.navigateByUrl(path, RouteProbe);
+    expect(TestBed.inject(Router).url).toBe('/');
+  });
 
-  it.each(puzzlePaths)(
-    'autorise %s dès 17 h à Montréal, soit 22 h UTC',
-    async (path) => {
-      vi.mocked(Date.now).mockReturnValue(Date.parse('2026-12-31T22:00:00Z'));
-      const released = await RouterTestingHarness.create();
-      await released.navigateByUrl(path, RouteProbe);
-      expect(TestBed.inject(Router).url).toBe(path);
-    },
-  );
+  it.each(puzzlePaths)('autorise %s dès 17 h à Montréal, soit 22 h UTC', async (path) => {
+    vi.mocked(Date.now).mockReturnValue(Date.parse('2026-12-31T22:00:00Z'));
+    const released = await RouterTestingHarness.create();
+    await released.navigateByUrl(path, RouteProbe);
+    expect(TestBed.inject(Router).url).toBe(path);
+  });
 
   it('garde l’aperçu dans ses propres routes sans ouvrir le portail public', async () => {
     const harness = await RouterTestingHarness.create();
@@ -104,7 +99,10 @@ describe('ouverture publique et liens de prévisualisation', () => {
 
   it('redirige l’ancienne adresse junior vers Le cavalier fou dans le même aperçu', async () => {
     const harness = await RouterTestingHarness.create();
-    const preview = await harness.navigateByUrl('/apercu-ia/enigmes-juniors/la-fourchette', RouteProbe);
+    const preview = await harness.navigateByUrl(
+      '/apercu-ia/enigmes-juniors/la-fourchette',
+      RouteProbe,
+    );
     expect(preview.preview).toBe(true);
     expect(TestBed.inject(Router).url).toBe('/apercu-ia/enigmes-juniors/le-cavalier-fou');
     await harness.navigateByUrl('/enigmes-juniors/la-fourchette', RouteProbe);

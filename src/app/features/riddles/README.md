@@ -22,6 +22,11 @@ l’effacement des données du site crée une autre identité. Si le stockage du
 navigateur est bloqué, la session fonctionne en mémoire jusqu’au rechargement.
 Aucune récupération de profil ou fusion par nom n’est proposée.
 
+La page publique `/avancement-equipe` résume la progression lorsque la partie est
+en mode équipe. Elle liste les énigmes, leur état, les noms des personnes ayant
+réussi et l’heure de chaque résolution, sans afficher les réponses privées. Elle
+est aussi disponible dans l’aperçu sous `/apercu-ia/avancement-equipe`.
+
 ## Activation Firebase
 
 Dans le projet `jourdelampe`, ouvrir **Authentication → Commencer**, puis

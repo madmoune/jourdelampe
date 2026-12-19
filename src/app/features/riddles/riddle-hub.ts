@@ -13,7 +13,10 @@ import { RIDDLE_PREVIEW, RIDDLE_PREVIEW_PATH } from './riddle-release';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class RiddleHub {
-  protected readonly homePath = inject(RIDDLE_PREVIEW) ? RIDDLE_PREVIEW_PATH : '/';
+  private readonly preview = inject(RIDDLE_PREVIEW);
+  protected readonly homePath = this.preview ? RIDDLE_PREVIEW_PATH : '/';
+  protected readonly teamProgressPath =
+    (this.preview ? RIDDLE_PREVIEW_PATH : '') + '/avancement-equipe';
   protected readonly portal = inject(AiPortalState);
   protected readonly router = inject(Router);
 }
