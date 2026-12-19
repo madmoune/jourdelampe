@@ -109,7 +109,9 @@ describe('prise de contrôle de l’AI', () => {
     fixture.detectChanges();
     expect(page.textContent).toContain('N’oubliez pas mon père');
     const video = page.querySelector<HTMLIFrameElement>('.finale iframe')!;
-    expect(video.src).toContain('/embed/ikEDX94O3Xc?start=44&autoplay=1');
+    expect(video.src).toContain('/embed/ikEDX94O3Xc?start=44&playsinline=1');
+    expect(video.src).not.toContain('autoplay=');
+    expect(video.src).not.toContain('mute=');
     riddles.set([]);
     fixture.detectChanges();
     expect(page.querySelector('.finale')).toBeNull();
