@@ -115,7 +115,7 @@ export class TeamProgress extends QuoteRotation {
       knownIds.add(id);
       entries.push({
         id,
-        title: live?.title || page.title,
+        title: page.title,
         riddle: live,
         meta: id === META_ID,
         solutions: live?.solutions ?? [],
@@ -144,10 +144,7 @@ export class TeamProgress extends QuoteRotation {
   protected isLocked(entry: TeamProgressEntry): boolean {
     if (entry.meta) return !this.game.teamMetaUnlocked();
     if (!entry.riddle) return false;
-    return (
-      (!this.preview && !this.release.released()) ||
-      !this.release.isUnlocked(entry.riddle, this.game.manualUnlock(), this.preview)
-    );
+    return !this.release.isUnlocked(entry.riddle, this.game.manualUnlock(), this.preview);
   }
 
   protected isSolved(entry: TeamProgressEntry): boolean {

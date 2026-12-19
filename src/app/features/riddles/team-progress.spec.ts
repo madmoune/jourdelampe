@@ -53,6 +53,43 @@ describe('résumé de l’avancement de l’équipe', () => {
     },
   );
 
+  it('affiche une énigme manuellement débloquée avant l’ouverture horaire', () => {
+    vi.setSystemTime(new Date('2026-12-31T16:00:00-05:00'));
+    const riddles = signal([
+      {
+        id: ZEBRA_ID,
+        title: 'Titre Firebase différent',
+        prompt: '',
+        order: 0,
+        manualUnlocked: true,
+        solutions: [],
+      },
+    ]);
+    TestBed.configureTestingModule({
+      providers: [
+        provideRouter([]),
+        { provide: RIDDLE_PREVIEW, useValue: false },
+        {
+          provide: GameStore,
+          useValue: {
+            ready: signal(true),
+            error: signal(''),
+            mode: signal('team'),
+            manualUnlock: signal(true),
+            teamMetaUnlocked: signal(false),
+            riddles,
+          },
+        },
+      ],
+    });
+    const fixture = TestBed.createComponent(TeamProgress);
+    fixture.detectChanges();
+    const card = fixture.nativeElement.querySelector('.progress-card') as HTMLElement;
+    expect(card.querySelector('h2')?.textContent).toBe('Zebra Pretzel');
+    expect(card.textContent).toContain('Débloquée');
+    expect(card.classList.contains('locked')).toBe(false);
+  });
+
   it.each([false, true])(
     'actualise le verrou sans masquer les réussites (aperçu = %s)',
     async (preview) => {
