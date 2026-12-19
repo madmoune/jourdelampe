@@ -184,12 +184,17 @@ assert.equal(await request('game/settings', 'GET', undefined, 200), null);
 await request('game/settings', 'PUT', { mode: 'individual' }, 401);
 await request('game/settings', 'PUT', { mode: 'individual' }, 401, 'player');
 await request('game/settings', 'PUT', { mode: 'individual' }, 200, admin);
+await request('game/settings', 'PATCH', { manualUnlock: true }, 200, admin);
+await request('game/settings', 'PATCH', { manualUnlock: false }, 200, admin);
 await request('game/settings', 'PUT', { mode: 'unknown' }, 401, admin);
 await request('game/settings', 'PUT', { mode: true }, 401, admin);
 await request('game/settings', 'PUT', { other: 'team' }, 401, admin);
 await request('game/settings', 'PATCH', { other: true }, 401, admin);
 await request('game/settings/mode', 'PUT', 'team', 401, 'player');
-assert.deepEqual(await request('game/settings', 'GET', undefined, 200), { mode: 'individual' });
+assert.deepEqual(await request('game/settings', 'GET', undefined, 200), {
+  mode: 'individual',
+  manualUnlock: false,
+});
 await request('riddleSecrets', 'GET', undefined, 401);
 await request('riddleSecrets/first/answer', 'GET', undefined, 401, 'player');
 await request('game/proofs', 'GET', undefined, 401, 'player');
@@ -418,6 +423,18 @@ await request('game/catalog/first/gridReady', 'PUT', false, 200, admin);
 await request('game/catalog/first/manualResolved', 'PUT', true, 200, admin);
 await request('game/catalog/first/manualResolved', 'PUT', false, 200, admin);
 await request('game/catalog/first/manualResolved', 'PUT', true, 401, 'player');
+await request('game/catalog/first/manualUnlocked', 'PUT', true, 200, admin);
+await request('game/catalog/first/manualUnlocked', 'PUT', false, 200, admin);
+await request('game/catalog/first/manualUnlocked', 'PUT', true, 401, 'player');
+await request('game/settings', 'PATCH', { manualUnlock: true }, 200, admin);
+await request(
+  'game/attempts/player/first/manual-locked',
+  'PUT',
+  attempt('FAUX', false),
+  401,
+  'player',
+);
+await request('game/settings', 'PATCH', { manualUnlock: false }, 200, admin);
 await request(
   'game/attempts/player/first/grid-without-public-flag',
   'PUT',
@@ -663,7 +680,10 @@ await request('game', 'PATCH', reset, 200, admin);
 assert.equal(await request('game/solves', 'GET', undefined, 200), null);
 await request('riddleSecrets/first/answer', 'GET', undefined, 401, 'player');
 assert.equal(await request('game/proofs', 'GET', undefined, 200, admin), null);
-assert.deepEqual(await request('game/settings', 'GET', undefined, 200), { mode: 'individual' });
+assert.deepEqual(await request('game/settings', 'GET', undefined, 200), {
+  mode: 'individual',
+  manualUnlock: false,
+});
 assert.equal(await request('game/attempts/player', 'GET', undefined, 200, 'player'), null);
 await request('game/attempts/player/first/late', 'PUT', attempt('FAUX', false), 401, 'player');
 await request('game', 'PATCH', submission('player'), 401, 'player');

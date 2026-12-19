@@ -16,7 +16,7 @@ import {
   SENS_DESSUS_DESSOUS_ID,
   SUDOKU_ID,
 } from './riddle-pages';
-import { RIDDLE_PREVIEW, RIDDLE_PREVIEW_PATH } from './riddle-release';
+import { RiddleRelease, RIDDLE_PREVIEW, RIDDLE_PREVIEW_PATH } from './riddle-release';
 import { RiddleResults } from './riddle-results';
 
 const PREVIEW_RIDDLES = [
@@ -65,6 +65,7 @@ export class RiddleGame {
   private readonly preview = inject(RIDDLE_PREVIEW);
   protected readonly pagePrefix = this.preview ? RIDDLE_PREVIEW_PATH : '';
   protected readonly game = inject(GameStore);
+  private readonly release = inject(RiddleRelease);
   protected readonly progress = inject(PlayerProgress);
   private readonly participants = inject(ParticipantStore);
   protected readonly pageFor = riddlePage;
@@ -92,4 +93,13 @@ export class RiddleGame {
   protected readonly revealContext = computed(
     () => `${this.participants.participant()?.id}:${this.game.round()?.id}:${this.game.mode()}`,
   );
+
+  protected isUnlocked(riddle: {
+    readonly order: number;
+    readonly manualUnlocked?: boolean;
+  }): boolean {
+    const manualMode = this.game.manualUnlock?.();
+    if (manualMode === undefined) return true;
+    return this.release.isUnlocked(riddle, manualMode, this.preview);
+  }
 }

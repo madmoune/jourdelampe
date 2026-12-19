@@ -88,6 +88,24 @@ describe('gestion du jeu et suivi des joueurs', () => {
     );
   });
 
+  it('active le blocage manuel en conservant le mode courant', async () => {
+    await store.setManualUnlock(true);
+    expect(update).toHaveBeenCalledExactlyOnceWith(
+      'game/settings',
+      { mode: 'team', manualUnlock: true },
+      'admin-token',
+    );
+  });
+
+  it('débloque une énigme régulière avec la session de gestion', async () => {
+    await store.setRiddleUnlocked('first', true);
+    expect(update).toHaveBeenCalledExactlyOnceWith(
+      'game/catalog/first',
+      { manualUnlocked: true },
+      'admin-token',
+    );
+  });
+
   it('force l’état manuel d’une énigme avec la session de gestion', async () => {
     await store.setRiddleResolved('first', true);
     expect(update).toHaveBeenCalledExactlyOnceWith(
@@ -144,7 +162,9 @@ describe('gestion du jeu et suivi des joueurs', () => {
       proofs: null,
       attempts: null,
       'catalog/first/manualResolved': null,
+      'catalog/first/manualUnlocked': null,
       'catalog/second/manualResolved': null,
+      'catalog/second/manualUnlocked': null,
     });
   });
 

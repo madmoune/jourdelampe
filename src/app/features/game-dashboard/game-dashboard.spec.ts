@@ -14,6 +14,7 @@ describe('tableau de bord protégé et confirmations de remise à zéro', () => 
     const reset = vi.fn().mockResolvedValue(undefined);
     const removePlayer = vi.fn().mockResolvedValue(undefined);
     const mode = signal<GameMode>('team');
+    const manualUnlock = signal(false);
     const participants = signal<readonly Participant[]>([
       { id: 'alice', name: 'Alice Roy', updatedAt: 1 },
       { id: 'bob', name: 'Bob Tremblay', updatedAt: 1 },
@@ -57,6 +58,8 @@ describe('tableau de bord protégé et confirmations de remise à zéro', () => 
       reset,
       removePlayer,
       setMode: vi.fn(async (value: GameMode) => mode.set(value)),
+      setManualUnlock: vi.fn(async (value: boolean) => manualUnlock.set(value)),
+      setRiddleUnlocked: vi.fn().mockResolvedValue(undefined),
       setRiddleResolved: vi.fn().mockResolvedValue(undefined),
       error: signal(''),
       loading: signal(false),
@@ -72,6 +75,7 @@ describe('tableau de bord protégé et confirmations de remise à zéro', () => 
       game: {
         ready: signal(true),
         mode,
+        manualUnlock,
         error: signal(''),
         solvedCount: signal(1),
         riddleCount: computed(() => riddles().length),
@@ -260,6 +264,29 @@ describe('tableau de bord protégé et confirmations de remise à zéro', () => 
     expect(store.setMode).toHaveBeenLastCalledWith('team');
     expect(page.textContent).toContain('Méta déverrouillé');
     expect(reset).not.toHaveBeenCalled();
+  });
+
+  it('permet de débloquer une énigme une par une en mode manuel', async () => {
+    const { fixture, page, store, riddles } = await setup(true);
+    riddles.update((current) => current.map((riddle) => ({ ...riddle, solutions: [] })));
+    await fixture.whenStable();
+    const manualModeButton = [...page.querySelectorAll<HTMLButtonElement>('.mode-option')].find(
+      (button) => button.textContent?.includes('Blocage manuel'),
+    )!;
+    manualModeButton.click();
+    await fixture.whenStable();
+
+    expect(store.setManualUnlock).toHaveBeenCalledWith(true);
+    const unlockButton = [...page.querySelectorAll<HTMLButtonElement>('.riddle-actions button')].find(
+      (button) => button.textContent?.includes('Débloquer pour les joueurs'),
+    )!;
+    expect(page.querySelector('.riddle-card .badge')?.textContent).toContain(
+      'Bloquée manuellement',
+    );
+    unlockButton.click();
+    await fixture.whenStable();
+    expect(store.setRiddleUnlocked).toHaveBeenCalledWith('a', true);
+    expect(page.textContent).toContain('est maintenant débloquée pour les joueurs');
   });
 
   it.each(['game', 'answers'])(

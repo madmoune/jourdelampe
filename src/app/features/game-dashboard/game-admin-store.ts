@@ -191,8 +191,42 @@ export class GameAdminStore {
     };
     for (const riddle of this.game.catalog()) {
       patch[`catalog/${riddle.id}/manualResolved`] = null;
+      patch[`catalog/${riddle.id}/manualUnlocked`] = null;
     }
     await this.rest.update('game', patch, await this.session.token());
+  }
+
+  async setManualUnlock(enabled: boolean): Promise<void> {
+    if (typeof enabled !== 'boolean') throw new Error('Réglage de déblocage invalide.');
+    try {
+      await this.rest.update(
+        'game/settings',
+        { mode: this.game.mode(), manualUnlock: enabled },
+        await this.session.token(),
+      );
+    } catch {
+      throw new Error('Le mode de déblocage n’a pas pu être enregistré. Réessaie dans un instant.');
+    }
+  }
+
+  async setRiddleUnlocked(riddleId: string, unlocked: boolean): Promise<void> {
+    if (
+      !gameId(riddleId) ||
+      !isAdultRegularRiddle(riddleId) ||
+      !this.game.catalog().some((riddle) => riddle.id === riddleId)
+    )
+      throw new Error('Énigme invalide.');
+    try {
+      await this.rest.update(
+        `game/catalog/${riddleId}`,
+        { manualUnlocked: unlocked },
+        await this.session.token(),
+      );
+    } catch {
+      throw new Error(
+        'Le déblocage de l’énigme n’a pas pu être modifié. Réessaie dans un instant.',
+      );
+    }
   }
 
   async setRiddleResolved(riddleId: string, resolved: boolean): Promise<void> {

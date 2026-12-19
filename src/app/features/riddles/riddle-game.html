@@ -7,22 +7,27 @@
     @for (riddle of slots(); track riddle?.id ?? $index; let number = $index) {
       @let page = riddle ? pageFor(riddle.id) : undefined;
       @let title = page?.title ?? riddle?.title ?? 'Énigme ' + (number + 1);
-      <li class="riddle" [class.solved]="riddle?.infoUnlocked">
+      @let unlocked = riddle ? isUnlocked(riddle) : false;
+      <li class="riddle" [class.solved]="riddle?.infoUnlocked" [class.locked]="riddle && !unlocked">
         <h3>{{ title }}</h3>
         @if (riddle) {
           <p class="riddle-status">
-            {{
-              riddle.solvedByMe
-                ? '✓ Résolue par toi'
-                : riddle.infoUnlocked
-                  ? '✓ Résolue par l’équipe'
-                  : 'Non résolue'
-            }}
+            @if (!unlocked) {
+              🔒 Verrouillée
+            } @else {
+              {{
+                riddle.solvedByMe
+                  ? '✓ Résolue par toi'
+                  : riddle.infoUnlocked
+                    ? '✓ Résolue par l’équipe'
+                    : 'Non résolue'
+              }}
+            }
           </p>
-          @if (canPlay() && riddle.infoUnlocked) {
+          @if (unlocked && canPlay() && riddle.infoUnlocked) {
             <app-riddle-results [solutions]="riddle.solutions" />
           }
-          @if (page) {
+          @if (unlocked && page) {
             <a
               class="puzzle-link"
               [routerLink]="pagePrefix + page.path"
@@ -30,10 +35,12 @@
             >
               Ouvrir l’énigme <span aria-hidden="true">→</span>
             </a>
-          } @else if (canPlay()) {
+          } @else if (unlocked && canPlay()) {
             <app-riddle-answer [riddleId]="riddle.id" [showSolvedAnswer]="false" />
           }
-          @if (riddle.infoUnlocked) {
+          @if (!unlocked) {
+            <p class="answer-locked">Cette énigme n’est pas encore débloquée.</p>
+          } @else if (riddle.infoUnlocked) {
             @if (canPlay()) {
               <app-riddle-spoiler [riddleId]="riddle.id" [context]="revealContext()" />
             } @else {

@@ -28,6 +28,8 @@
       </a>
       @if (accessNotice(); as notice) {
         <p class="access-notice" role="status">{{ notice }}</p>
+      } @else if (unlockNotice(); as notice) {
+        <p class="access-notice" role="status">{{ notice }}</p>
       } @else if (participants.loading()) {
         <p class="access-notice" role="status">Chargement de l’énigme…</p>
       } @else if (participants.canSolve()) {

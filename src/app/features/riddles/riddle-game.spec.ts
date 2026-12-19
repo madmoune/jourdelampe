@@ -75,9 +75,7 @@ describe('liens du catalogue des énigmes', () => {
     expect(links[5]?.getAttribute('href')).toBe(
       preview ? '/apercu-ia/enigmes/crossword-demineur' : undefined,
     );
-    expect(links[6]?.getAttribute('href')).toBe(
-      preview ? '/apercu-ia/enigmes/arcade' : undefined,
-    );
+    expect(links[6]?.getAttribute('href')).toBe(preview ? '/apercu-ia/enigmes/arcade' : undefined);
     expect(links[7]?.getAttribute('href')).toBe(
       preview ? '/apercu-ia/enigmes/sens-dessus-dessous' : undefined,
     );
@@ -217,5 +215,53 @@ describe('liens du catalogue des énigmes', () => {
     expect(card.querySelector('app-riddle-results')).toBeNull();
     expect(card.textContent).not.toContain('Réponse de test');
     expect(card.querySelector('app-riddle-spoiler')).toBeNull();
+  });
+
+  it('masque les énigmes non débloquées en mode de blocage manuel', async () => {
+    const manualUnlock = signal(true);
+    const riddles = [
+      {
+        id: ZEBRA_ID,
+        title: 'Zebra Pretzel',
+        prompt: '',
+        order: 0,
+        manualUnlocked: false,
+        solutions: [],
+      },
+      {
+        id: FOURCHETTE_ID,
+        title: 'La Fourchette',
+        prompt: '',
+        order: 1,
+        manualUnlocked: true,
+        solutions: [],
+      },
+    ];
+    TestBed.configureTestingModule({
+      imports: [RiddleGame],
+      providers: [
+        provideRouter([]),
+        { provide: ParticipantStore, useValue: { participant: signal(null) } },
+        {
+          provide: GameStore,
+          useValue: {
+            error: signal(''),
+            ready: signal(true),
+            round: signal(null),
+            mode: signal('team'),
+            manualUnlock,
+            catalog: signal(riddles),
+            riddles: signal(riddles),
+          },
+        },
+      ],
+    });
+    const fixture = TestBed.createComponent(RiddleGame);
+    await fixture.whenStable();
+    const cards = fixture.nativeElement.querySelectorAll('.riddle:not(.meta-status)');
+    expect(cards[0].textContent).toContain('Verrouillée');
+    expect(cards[0].querySelector('.puzzle-link')).toBeNull();
+    expect(cards[1].textContent).toContain('Non résolue');
+    expect(cards[1].querySelector('.puzzle-link')).not.toBeNull();
   });
 });

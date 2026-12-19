@@ -80,6 +80,35 @@
         recalcule l’accès au méta à partir des réussites existantes.
       </p>
     </section>
+    <section class="panel mode-section" aria-labelledby="unlock-title">
+      <h2 id="unlock-title">Déblocage des énigmes</h2>
+      <p>
+        Choisis comment les huit énigmes régulières deviennent accessibles. Le méta reste toujours
+        verrouillé jusqu’à ce que toutes les énigmes régulières soient résolues.
+      </p>
+      <div class="mode-options" role="group" aria-labelledby="unlock-title">
+        <button
+          type="button"
+          class="mode-option"
+          [attr.aria-pressed]="!store.game.manualUnlock()"
+          [disabled]="busy() || !store.game.ready() || !store.game.manualUnlock()"
+          (click)="changeUnlockMode(false)"
+        >
+          <strong>Déblocage automatique</strong>
+          <span>Une énigme s’ouvre toutes les deux heures, dans l’ordre du catalogue.</span>
+        </button>
+        <button
+          type="button"
+          class="mode-option"
+          [attr.aria-pressed]="store.game.manualUnlock()"
+          [disabled]="busy() || !store.game.ready() || store.game.manualUnlock()"
+          (click)="changeUnlockMode(true)"
+        >
+          <strong>Blocage manuel</strong>
+          <span>Débloque chaque énigme au moment choisi avec son bouton dédié.</span>
+        </button>
+      </div>
+    </section>
     <div class="summary" aria-live="polite">
       <div class="panel">
         <strong>{{ store.solvedCount() }} / {{ store.riddleCount() }}</strong
@@ -212,13 +241,17 @@
               <div class="card-heading">
                 <h3>{{ riddle.title }}</h3>
                 <span class="badge">
-                  {{
-                    riddle.solutions.length
-                      ? 'Résolue'
-                      : riddle.configured
-                        ? 'Non résolue'
-                        : 'À venir'
-                  }}
+                  @if (riddle.solutions.length) {
+                    Résolue
+                  } @else if (
+                    store.game.manualUnlock() &&
+                    isManualUnlockable(riddle) &&
+                    riddle.manualUnlocked !== true
+                  ) {
+                    Bloquée manuellement
+                  } @else {
+                    {{ riddle.configured ? 'Non résolue' : 'À venir' }}
+                  }
                 </span>
               </div>
               <div class="riddle-answer">
@@ -262,6 +295,20 @@
                 </p>
               }
               <div class="riddle-actions">
+                @if (store.game.manualUnlock() && isManualUnlockable(riddle)) {
+                  <button
+                    type="button"
+                    class="secondary"
+                    [disabled]="busy()"
+                    (click)="toggleRiddleUnlock(riddle)"
+                  >
+                    {{
+                      riddle.manualUnlocked === true
+                        ? 'Verrouiller pour les joueurs'
+                        : 'Débloquer pour les joueurs'
+                    }}
+                  </button>
+                }
                 <button
                   type="button"
                   class="secondary"

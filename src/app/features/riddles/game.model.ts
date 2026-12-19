@@ -6,6 +6,7 @@ export interface GameRiddle {
   readonly answerReady?: boolean;
   readonly gridReady?: boolean;
   readonly manualResolved?: boolean;
+  readonly manualUnlocked?: boolean;
 }
 
 export interface RiddleSolution {
@@ -24,12 +25,25 @@ export interface GameRound {
 
 export type GameMode = 'individual' | 'team';
 
-export function parseGameMode(value: unknown): GameMode {
-  // Les parties existantes conservent leur progression commune.
-  if (value === null) return 'team';
-  const mode = record(value)['mode'];
+export interface GameSettings {
+  readonly mode: GameMode;
+  readonly manualUnlock: boolean;
+}
+
+export function parseGameSettings(value: unknown): GameSettings {
+  // Les parties existantes conservent leur progression commune et le déblocage automatique.
+  if (value === null) return { mode: 'team', manualUnlock: false };
+  const settings = record(value);
+  const mode = settings['mode'];
+  const manualUnlock = settings['manualUnlock'];
   if (mode !== 'individual' && mode !== 'team') throw new Error('Mode de jeu invalide.');
-  return mode;
+  if (manualUnlock !== undefined && typeof manualUnlock !== 'boolean')
+    throw new Error('Réglage de déblocage invalide.');
+  return { mode, manualUnlock: manualUnlock === true };
+}
+
+export function parseGameMode(value: unknown): GameMode {
+  return parseGameSettings(value).mode;
 }
 
 export interface RiddleSecret {
@@ -85,7 +99,8 @@ export function parseCatalog(value: unknown): readonly GameRiddle[] {
         !finite(riddle['order']) ||
         (riddle['answerReady'] !== undefined && typeof riddle['answerReady'] !== 'boolean') ||
         (riddle['gridReady'] !== undefined && typeof riddle['gridReady'] !== 'boolean') ||
-        (riddle['manualResolved'] !== undefined && typeof riddle['manualResolved'] !== 'boolean')
+        (riddle['manualResolved'] !== undefined && typeof riddle['manualResolved'] !== 'boolean') ||
+        (riddle['manualUnlocked'] !== undefined && typeof riddle['manualUnlocked'] !== 'boolean')
       )
         throw new Error('Énigme invalide.');
       return {
@@ -100,6 +115,9 @@ export function parseCatalog(value: unknown): readonly GameRiddle[] {
         ...(riddle['manualResolved'] === undefined
           ? {}
           : { manualResolved: riddle['manualResolved'] as boolean }),
+        ...(riddle['manualUnlocked'] === undefined
+          ? {}
+          : { manualUnlocked: riddle['manualUnlocked'] as boolean }),
       };
     })
     .sort((a, b) => a.order - b.order || a.id.localeCompare(b.id));

@@ -12,8 +12,8 @@ import { Router, RouterLink } from '@angular/router';
 import { GameStore } from './game-store';
 import { ParticipantStore } from './participant-store';
 import { RiddleAnswer } from './riddle-answer';
-import { riddlePage, RIDDLE_LIST_PATH } from './riddle-pages';
-import { RIDDLE_PREVIEW, RIDDLE_PREVIEW_PATH } from './riddle-release';
+import { isAdultRegularRiddle, riddlePage, RIDDLE_LIST_PATH } from './riddle-pages';
+import { RiddleRelease, RIDDLE_PREVIEW, RIDDLE_PREVIEW_PATH } from './riddle-release';
 
 /** Gabarit commun aux titres, textes d’ambiance et formulaires de réponse. */
 @Component({
@@ -35,9 +35,28 @@ export class RiddlePage {
     () => this.title() || riddlePage(this.riddleId())?.title || 'Énigme',
   );
   protected readonly content = contentChild.required(TemplateRef<unknown>);
-  protected readonly listPath =
-    (inject(RIDDLE_PREVIEW) ? RIDDLE_PREVIEW_PATH : '') + RIDDLE_LIST_PATH;
+  private readonly preview = inject(RIDDLE_PREVIEW);
+  protected readonly listPath = (this.preview ? RIDDLE_PREVIEW_PATH : '') + RIDDLE_LIST_PATH;
   protected readonly participants = inject(ParticipantStore);
   protected readonly game = inject(GameStore);
+  private readonly release = inject(RiddleRelease);
   protected readonly router = inject(Router);
+  protected readonly unlockNotice = computed(() => {
+    const id = this.riddleId();
+    if (this.preview || !isAdultRegularRiddle(id)) return '';
+
+    const ready = this.game.ready?.();
+    if (ready !== true) return '';
+    const catalog = this.game.catalog?.();
+    if (!catalog) return '';
+    const riddle = catalog.find((entry) => entry.id === id);
+    if (!riddle) return 'Cette énigme n’est pas encore disponible.';
+
+    // Les anciens doublures de test et les intégrations sans réglage restent accessibles.
+    const manualMode = this.game.manualUnlock?.();
+    if (manualMode === undefined) return '';
+    return this.release.isUnlocked(riddle, manualMode)
+      ? ''
+      : 'Cette énigme est verrouillée pour le moment.';
+  });
 }

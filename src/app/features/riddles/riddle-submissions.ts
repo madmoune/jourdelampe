@@ -4,6 +4,9 @@ import { DatabaseWriteError, FirebaseRest } from '../../core/services/firebase-r
 import { GameStore } from './game-store';
 import { normalizeAnswer, validGridCode } from './game.model';
 import { ParticipantStore } from './participant-store';
+import { isAdultRegularRiddle, META_ID } from './riddle-pages';
+import { PlayerProgress } from './player-progress';
+import { RiddleRelease, RIDDLE_PREVIEW } from './riddle-release';
 
 const SERVER_TIME = { '.sv': 'timestamp' };
 const denied = (error: unknown) =>
@@ -15,6 +18,9 @@ export class RiddleSubmissions {
   private readonly session = inject(AnonymousSession);
   private readonly game = inject(GameStore);
   private readonly database = inject(FirebaseRest);
+  private readonly release = inject(RiddleRelease);
+  private readonly preview = inject(RIDDLE_PREVIEW);
+  private readonly progress = inject(PlayerProgress);
 
   submit(riddleId: string, answer: string): Promise<boolean> {
     return this.check(riddleId, answer, 'answer');
@@ -37,6 +43,17 @@ export class RiddleSubmissions {
     const round = this.game.round();
     if (!this.game.ready() || !riddle || !round)
       throw new Error('Cette énigme est indisponible pour le moment.');
+    const manualMode = this.game.manualUnlock?.();
+    if (
+      !this.preview &&
+      manualMode !== undefined &&
+      isAdultRegularRiddle(riddleId) &&
+      !this.release.isUnlocked(riddle, manualMode)
+    )
+      throw new Error('Cette énigme est verrouillée pour le moment.');
+    if (!this.preview && riddleId === META_ID && !this.progress.metaUnlocked()) {
+      throw new Error('Le méta reste verrouillé jusqu’à la résolution de toutes les énigmes.');
+    }
     const normalized = normalizeAnswer(answer);
     if (!normalized || answer.length > 200 || normalized.length > 200)
       throw new Error('Entre une réponse de 200 caractères ou moins.');
