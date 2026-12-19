@@ -32,6 +32,7 @@ describe('déblocage progressif des énigmes', () => {
     const release = TestBed.inject(RiddleRelease);
     expect(release.isUnlocked({ order: 7, manualUnlocked: false }, true)).toBe(false);
     expect(release.isUnlocked({ order: 7, manualUnlocked: true }, true)).toBe(true);
-    expect(release.isUnlocked({ order: 7, manualUnlocked: false }, true, true)).toBe(true);
+    expect(release.isUnlocked({ order: 7, manualUnlocked: false }, true, true)).toBe(false);
+    expect(release.isUnlocked({ order: 7, manualUnlocked: true }, true, true)).toBe(true);
   });
 });

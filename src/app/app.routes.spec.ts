@@ -137,6 +137,24 @@ describe('ouverture publique et liens de prévisualisation', () => {
     expect(TestBed.inject(Router).url).toBe('/enigmes');
   });
 
+  it('respecte aussi le blocage manuel dans l’aperçu IA', async () => {
+    TestBed.overrideProvider(GameStore, {
+      useValue: {
+        ready: signal(true),
+        error: signal(''),
+        catalog: signal([
+          { id: ZEBRA_ID, title: 'Zebra', prompt: '', order: 0, manualUnlocked: false },
+        ]),
+        manualUnlock: signal(true),
+        riddles: signal([]),
+        mode: signal('team'),
+      },
+    });
+    const harness = await RouterTestingHarness.create();
+    await harness.navigateByUrl('/apercu-ia/enigmes/zebra-pretzel', RouteProbe);
+    expect(TestBed.inject(Router).url).toBe('/apercu-ia/enigmes');
+  });
+
   it('garde l’aperçu dans ses propres routes sans ouvrir le portail public', async () => {
     const harness = await RouterTestingHarness.create();
     const preview = await harness.navigateByUrl('/apercu-ia', RouteProbe);

@@ -44,8 +44,9 @@ export class RiddleRelease {
     manualMode: boolean,
     preview = false,
   ): boolean {
-    if (preview || this.openEarly) return true;
+    if (this.openEarly) return true;
     if (manualMode) return riddle.manualUnlocked === true;
+    if (preview) return true;
     return this.now() >= Date.parse(EVENT.riddlesOpenAt) + riddle.order * RIDDLE_UNLOCK_INTERVAL_MS;
   }
 
@@ -60,7 +61,7 @@ export const requireRiddleRelease: CanMatchFn = () =>
   inject(RiddleRelease).released() || inject(Router).createUrlTree(['/']);
 
 export const requireRiddleAccess: CanMatchFn = (route) => {
-  if (inject(RIDDLE_PREVIEW)) return true;
+  const preview = inject(RIDDLE_PREVIEW);
 
   const id = route.data?.['riddleId'];
   if (typeof id !== 'string') return true;
@@ -73,9 +74,13 @@ export const requireRiddleAccess: CanMatchFn = (route) => {
     if (!game.ready()) return false;
     if (id === META_ID) return metaUnlocked?.() ?? false;
     const riddle = game.catalog().find((entry) => entry.id === id);
-    return !!riddle && release.isUnlocked(riddle, game.manualUnlock());
+    const manualMode = game.manualUnlock?.();
+    return (
+      manualMode === undefined || (!!riddle && release.isUnlocked(riddle, manualMode, preview))
+    );
   };
-  const redirect = () => router.createUrlTree([RIDDLE_LIST_PATH]);
+  const redirect = () =>
+    router.createUrlTree([preview ? RIDDLE_PREVIEW_PATH + RIDDLE_LIST_PATH : RIDDLE_LIST_PATH]);
 
   if (game.ready()) return canAccess() || redirect();
 
