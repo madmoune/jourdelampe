@@ -27,6 +27,14 @@ export class PlayerProgress {
   });
   readonly riddles = computed(() => this.entries().filter((riddle) => isAdultRegularRiddle(riddle.id)));
   readonly meta = computed(() => this.riddle(META_ID));
+  readonly finaleContext = computed(() => {
+    const id = this.participants.participant()?.id;
+    const round = this.game.round();
+    return id && round && this.game.ready() && this.participants.canSolve()
+      ? `${round.id}:${id}:${this.game.mode()}`
+      : null;
+  });
+  readonly finaleUnlocked = computed(() => !!this.finaleContext() && !!this.meta()?.infoUnlocked);
   readonly juniorMeta = computed(() => this.riddle(JUNIOR_META_ID));
   readonly solvedCount = computed(
     () => this.riddles().filter((riddle) => riddle.solutions.length > 0).length,

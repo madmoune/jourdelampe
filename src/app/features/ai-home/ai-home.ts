@@ -23,6 +23,7 @@ import { AiArchives } from './ai-archives';
 import { AiQuoteRotation } from './ai-quote-rotation';
 import { TitleLights } from '../home/lamp-title/title-lights';
 import { ParticipantStore } from '../riddles/participant-store';
+import { PlayerProgress } from '../riddles/player-progress';
 import { RIDDLE_LIST_PATH } from '../riddles/riddle-pages';
 import { AiPortalState } from './ai-portal-state';
 import { RIDDLE_PREVIEW, RIDDLE_PREVIEW_PATH, RiddleRelease } from '../riddles/riddle-release';
@@ -31,16 +32,10 @@ type TakeoverStage = 'original' | 'intrusion' | 'complete';
 
 @Component({
   selector: 'app-ai-home',
-  imports: [
-    RouterLink,
-    AiTakeover,
-    AiDirectory,
-    AiTransmission,
-    AiArchives,
-  ],
+  imports: [RouterLink, AiTakeover, AiDirectory, AiTransmission, AiArchives],
   providers: [AiQuoteRotation],
   templateUrl: './ai-home.html',
-  styleUrl: './ai-home.scss',
+  styleUrls: ['./ai-home.scss', './ai-finale.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AiHome {
@@ -62,6 +57,10 @@ export class AiHome {
     this.preview || this.portal.revealed() ? 'complete' : 'original',
   );
   protected readonly riddlesVisible = computed(() => this.preview || this.release.released());
+  protected readonly finale = computed(
+    () => this.riddlesVisible() && this.injector.get(PlayerProgress).finaleUnlocked(),
+  );
+  private readonly finaleTitle = viewChild<ElementRef<HTMLElement>>('finaleTitle');
   protected readonly riddlePath = (this.preview ? RIDDLE_PREVIEW_PATH : '') + RIDDLE_LIST_PATH;
   protected readonly animationsPaused = signal(false);
   protected readonly participantName = computed(() => {
@@ -95,9 +94,11 @@ export class AiHome {
     effect(() => {
       const captured = this.stage() === 'complete';
       this.title.setTitle(
-        captured
-          ? 'Le Jour de l’AI — Votre party est en sursis'
-          : `${EVENT.name} — ${EVENT.edition}`,
+        this.finale()
+          ? 'Le Jour de l’AI — Le party est sauvé!'
+          : captured
+            ? 'Le Jour de l’AI — Votre party est en sursis'
+            : `${EVENT.name} — ${EVENT.edition}`,
       );
       this.meta.updateTag({ name: 'theme-color', content: captured ? '#100c23' : '#181c19' });
     });
@@ -112,6 +113,11 @@ export class AiHome {
     });
 
     afterRenderEffect(() => {
+      if (this.finale()) {
+        this.finaleTitle()?.nativeElement.focus({ preventScroll: true });
+        this.browser?.scrollTo({ top: 0, behavior: 'instant' });
+        return;
+      }
       if (this.stage() === 'complete' && this.focusAfterTakeover) {
         this.pageTitle()?.nativeElement.focus({ preventScroll: true });
         this.focusAfterTakeover = false;

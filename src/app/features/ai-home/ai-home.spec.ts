@@ -91,6 +91,30 @@ describe('prise de contrôle de l’AI', () => {
     page = fixture.nativeElement;
   }
 
+  it('remplace l’intro par le message et la vidéo à 44 secondes après le méta', () => {
+    const riddles = signal<{ id: string; solutions: { participantId: string }[] }[]>([]);
+    TestBed.overrideProvider(GameStore, {
+      useValue: {
+        ready: signal(true),
+        mode: signal('team'),
+        round: signal({ id: 'one' }),
+        riddles,
+      },
+    });
+    participant.set({ id: 'bob', name: 'Bob', updatedAt: 1 });
+    accessReady.set(true);
+    createPage();
+    expect(page.querySelector('.finale')).toBeNull();
+    riddles.set([{ id: 'meta', solutions: [{ participantId: 'alice' }] }]);
+    fixture.detectChanges();
+    expect(page.textContent).toContain('N’oubliez pas mon père');
+    const video = page.querySelector<HTMLIFrameElement>('.finale iframe')!;
+    expect(video.src).toContain('/embed/ikEDX94O3Xc?start=44&autoplay=1');
+    riddles.set([]);
+    fixture.detectChanges();
+    expect(page.querySelector('.finale')).toBeNull();
+  });
+
   function toggleLetter(index: number): void {
     page.querySelectorAll<HTMLButtonElement>('.letter-lamp')[index].click();
     fixture.detectChanges();
@@ -379,11 +403,7 @@ describe('prise de contrôle de l’AI', () => {
     expect(page.querySelector('.ai-aside blockquote')?.textContent).not.toContain('Chloé Martin');
     accessReady.set(true);
     fixture.detectChanges();
-    for (const selector of [
-      '.ai-demand',
-      '.doomsday > small',
-      '.ai-aside blockquote',
-    ]) {
+    for (const selector of ['.ai-demand', '.doomsday > small', '.ai-aside blockquote']) {
       expect(page.querySelector(selector)?.textContent).toContain('Chloé Martin');
     }
     participant.set({ id: 'player', name: 'Ariane Roy', updatedAt: 2 });

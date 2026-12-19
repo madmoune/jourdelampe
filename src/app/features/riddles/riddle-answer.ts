@@ -121,11 +121,6 @@ export class RiddleAnswer {
       this.feedback.set(null);
       this.success.set(false);
     });
-    effect(() => {
-      if (!this.preview || !this.teamMetaSolved()) return;
-      this.feedback.set({ correct: true, text: this.replies.correctAnswer(META_ID) });
-      this.success.set(true);
-    });
     afterRenderEffect(() => {
       const dialog = this.dialog()?.nativeElement;
       if (this.success() && dialog && !dialog.open) dialog.showModal();
@@ -153,9 +148,7 @@ export class RiddleAnswer {
           : this.replies.wrongAnswer(this.name(), { riddleId: this.riddleId(), answer }),
       });
       this.draft.set('');
-      const teamMetaUsesGlobalPopup =
-        this.riddleId() === META_ID && this.game.mode() === 'team' && !this.preview;
-      this.success.set(correct && !teamMetaUsesGlobalPopup);
+      this.success.set(correct && this.riddleId() !== META_ID);
     } catch (error: unknown) {
       if (context === this.context())
         this.feedback.set({

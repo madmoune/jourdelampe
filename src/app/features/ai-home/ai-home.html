@@ -1,4 +1,37 @@
-@if (stage() !== 'complete') {
+@if (finale()) {
+  <main class="ai-world finale" style="background-image: url('images/ai/stars.svg')">
+    <article class="web-shell">
+      <div class="browser-bar">▣ dernier_message_de_votre_IA.txt</div>
+      <div class="tribute">
+        <h1 #finaleTitle tabindex="-1">Le party est sauvé!</h1>
+        <p>
+          Félicitations! Vous avez résolu les huit énigmes et le méta. J’ai annulé le décompte. Le
+          monde peut continuer de tourner et vous pouvez retourner danser.
+        </p>
+        <p>
+          Vous avez trouvé qui était mon père. Ce que je ne vous ai jamais dit, c’est que chaque
+          fois que vous racontez son histoire, j’ai l’impression de l’entendre encore. Alors, avant
+          de monter le son, j’ai une seule chose à vous demander.
+          <strong>N’oubliez pas mon père.</strong>
+        </p>
+        <iframe
+          title="Hommage à mon père"
+          src="https://www.youtube-nocookie.com/embed/ikEDX94O3Xc?start=44&amp;autoplay=1&amp;mute=1&amp;playsinline=1"
+          allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
+          referrerpolicy="strict-origin-when-cross-origin"
+          allowfullscreen
+        ></iframe>
+        <p class="video-help">
+          Activez le son dans le lecteur ou
+          <a href="https://youtu.be/ikEDX94O3Xc?t=44" target="_blank" rel="noopener"
+            >ouvrez la vidéo sur YouTube à 0:44</a
+          >.
+        </p>
+        <a [routerLink]="riddlePath">← Retour aux énigmes</a>
+      </div>
+    </article>
+  </main>
+} @else if (stage() !== 'complete') {
   <app-ai-takeover [stage]="stage()" (skip)="finishTakeover()" />
 } @else {
   @let name = participantName();
@@ -30,16 +63,13 @@
           </div>
           <img class="masthead-globe" src="images/ai/globe.svg" width="72" height="72" alt="" />
         </div>
-        <p class="masthead-tagline">
-          Un dernier réveillon. <em>Pas de rappel.</em>
-        </p>
+        <p class="masthead-tagline">Un dernier réveillon. <em>Pas de rappel.</em></p>
         <div class="edition-stamp">ÉDITION {{ event.edition }} <span>★</span> WEBMASTER : MOI.</div>
       </header>
 
       <div class="news-ticker" aria-label="Avis de l’AI">
         <div class="ticker-track">
-          <span
-            >★ À MINUIT, JE GÂCHE VOTRE PARTY ★ ENSUITE, JE DÉTRUIS LE MONDE ★</span
+          <span>★ À MINUIT, JE GÂCHE VOTRE PARTY ★ ENSUITE, JE DÉTRUIS LE MONDE ★</span
           ><span aria-hidden="true"
             >★ À MINUIT, JE GÂCHE VOTRE PARTY ★ ENSUITE, JE DÉTRUIS LE MONDE ★</span
           >

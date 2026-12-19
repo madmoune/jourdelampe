@@ -315,8 +315,7 @@ describe('page du méta', () => {
     input.form!.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
     await harness.fixture.whenStable();
 
-    expect(page.querySelector('.success-reply')?.textContent).toContain('Félicitations!');
-    expect(page.querySelector('.success-reply')?.textContent).toContain('party et le monde');
-    expect(page.querySelector('dialog')?.open).toBe(true);
+    expect(page.querySelector('#answer-feedback-meta')?.textContent).toContain('Félicitations!');
+    expect(page.querySelector('dialog')?.open).toBe(false);
   });
 });

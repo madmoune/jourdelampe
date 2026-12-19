@@ -1,0 +1,31 @@
+.finale .web-shell {
+  max-width: 880px;
+}
+.tribute {
+  padding: clamp(14px, 3vw, 32px);
+  font-size: clamp(16px, 1.6vw, 18px);
+  h1 {
+    margin: 0;
+    font: clamp(32px, 5vw, 52px) / 1.1 Georgia, serif;
+    color: #efdfbd;
+  }
+  strong {
+    display: block;
+    margin-top: 0.6em;
+    color: var(--neon);
+  }
+  iframe {
+    display: block;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    border: 1px solid #726582;
+    background: #090612;
+  }
+  a {
+    color: var(--neon);
+    text-decoration: underline;
+  }
+  .video-help {
+    font-size: 14px;
+  }
+}

@@ -163,7 +163,7 @@ describe('réponse finale sans historique et fenêtre de succès', () => {
     expect(page.querySelector<HTMLInputElement>('input[readonly]')?.value).toBe('Lampe');
   });
 
-  it('ouvre le popup du méta pour tous les joueurs après une résolution d’équipe', async () => {
+  it('ferme le formulaire sans superposer un popup à la finale', async () => {
     const { fixture, page, riddles } = await setup(false, true, true, 'bob', 'team');
     fixture.componentRef.setInput('riddleId', 'meta');
     fixture.componentRef.setInput('previewTitle', 'Hommage à mon père (méta)');
@@ -181,9 +181,7 @@ describe('réponse finale sans historique et fenêtre de succès', () => {
     await fixture.whenStable();
 
     expect(page.querySelector('form')).toBeNull();
-    expect(page.querySelector('dialog')!.open).toBe(true);
-    expect(page.querySelector('.success-reply')?.textContent).toContain('Félicitations!');
-    expect(page.querySelector('.success-reply')?.textContent).toContain('party et le monde');
+    expect(page.querySelector('dialog')!.open).toBe(false);
   });
   it('ne montre pas le popup pour une réponse incorrecte', async () => {
     const { fixture, page, send, confirm } = await setup();
