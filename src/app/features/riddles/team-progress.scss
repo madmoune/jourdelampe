@@ -2,6 +2,10 @@
   display: block;
 }
 
+.puzzle-shell {
+  max-width: 1120px;
+}
+
 .access-notice {
   max-width: 650px;
   padding: 22px;
@@ -61,17 +65,19 @@
 
 .progress-list {
   display: grid;
-  gap: 12px;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+  gap: 14px;
   padding: 0;
   margin: 0;
   list-style: none;
 }
 
 .progress-card {
-  display: grid;
-  grid-template-columns: minmax(220px, 1fr) minmax(220px, 1fr);
-  gap: 14px 28px;
-  padding: 18px;
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 0;
+  padding: 16px;
   border: 1px solid var(--puzzle-border);
   background: #100c23;
 }
@@ -88,7 +94,7 @@
 .progress-card-heading {
   display: flex;
   align-items: flex-start;
-  gap: 14px;
+  gap: 12px;
 }
 
 .progress-number {
@@ -101,7 +107,7 @@
   margin: 0;
   color: var(--puzzle-title);
   font:
-    22px/1.2 Georgia,
+    20px/1.2 Georgia,
     serif;
 }
 
@@ -121,7 +127,7 @@
 }
 
 .solver-heading {
-  align-self: end;
+  margin-top: 14px;
   color: var(--puzzle-muted);
   font-size: 12px;
   font-weight: 700;
@@ -130,11 +136,10 @@
 }
 
 .solver-list {
-  grid-column: 2;
   display: grid;
   gap: 7px;
   padding: 0;
-  margin: -5px 0 0;
+  margin: 6px 0 0;
   list-style: none;
 }
 
@@ -157,20 +162,11 @@
 }
 
 .progress-note {
-  grid-column: 2;
-  align-self: end;
-  margin: 0;
+  margin: 14px 0 0;
 }
 
 @media (max-width: 700px) {
-  .progress-summary,
-  .progress-card {
+  .progress-summary {
     grid-template-columns: 1fr;
-  }
-
-  .solver-heading,
-  .solver-list,
-  .progress-note {
-    grid-column: 1;
   }
 }
