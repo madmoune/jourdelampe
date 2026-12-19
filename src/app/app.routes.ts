@@ -21,7 +21,11 @@ import {
   SUDOKU_ID,
   ZEBRA_ID,
 } from './features/riddles/riddle-pages';
-import { requireRiddleRelease, RIDDLE_PREVIEW } from './features/riddles/riddle-release';
+import {
+  requireRiddleAccess,
+  requireRiddleRelease,
+  RIDDLE_PREVIEW,
+} from './features/riddles/riddle-release';
 
 const teamProgressRoute: Route = {
   path: 'avancement-equipe',
@@ -32,7 +36,13 @@ const teamProgressRoute: Route = {
 
 function puzzleRoute(id: keyof typeof RIDDLE_PAGES, loadComponent: Route['loadComponent']): Route {
   const page = RIDDLE_PAGES[id];
-  return { path: page.path.slice(1), title: `${page.title} — Le Jour de l’AI`, loadComponent };
+  return {
+    path: page.path.slice(1),
+    title: `${page.title} — Le Jour de l’AI`,
+    data: { riddleId: id },
+    canMatch: [requireRiddleAccess],
+    loadComponent,
+  };
 }
 
 function juniorPuzzleRoute(
@@ -133,7 +143,9 @@ export const routes: Routes = [
     ],
   },
   ...riddleRoutes.map((route) =>
-    route.redirectTo === undefined ? { ...route, canMatch: [requireRiddleRelease] } : route,
+    route.redirectTo === undefined
+      ? { ...route, canMatch: [requireRiddleRelease, ...(route.canMatch ?? [])] }
+      : route,
   ),
   teamProgressRoute,
   {

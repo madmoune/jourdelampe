@@ -1,7 +1,12 @@
 import { computed, DestroyRef, inject, Injectable, InjectionToken, signal } from '@angular/core';
+import { toObservable } from '@angular/core/rxjs-interop';
 import { CanMatchFn, Router } from '@angular/router';
+import { combineLatest, filter, map, take } from 'rxjs';
 import { EVENT } from '../../core/config/event.config';
 import { GameRiddle } from './game.model';
+import { GameStore } from './game-store';
+import { injectMetaUnlocked } from './player-progress';
+import { META_ID, RIDDLE_LIST_PATH } from './riddle-pages';
 
 export const RIDDLE_PREVIEW = new InjectionToken<boolean>('RIDDLE_PREVIEW', {
   providedIn: 'root',
@@ -53,3 +58,30 @@ export class RiddleRelease {
 
 export const requireRiddleRelease: CanMatchFn = () =>
   inject(RiddleRelease).released() || inject(Router).createUrlTree(['/']);
+
+export const requireRiddleAccess: CanMatchFn = (route) => {
+  if (inject(RIDDLE_PREVIEW)) return true;
+
+  const id = route.data?.['riddleId'];
+  if (typeof id !== 'string') return true;
+
+  const game = inject(GameStore);
+  const router = inject(Router);
+  const release = inject(RiddleRelease);
+  const metaUnlocked = id === META_ID ? injectMetaUnlocked() : undefined;
+  const canAccess = () => {
+    if (!game.ready()) return false;
+    if (id === META_ID) return metaUnlocked?.() ?? false;
+    const riddle = game.catalog().find((entry) => entry.id === id);
+    return !!riddle && release.isUnlocked(riddle, game.manualUnlock());
+  };
+  const redirect = () => router.createUrlTree([RIDDLE_LIST_PATH]);
+
+  if (game.ready()) return canAccess() || redirect();
+
+  return combineLatest([toObservable(game.ready), toObservable(game.error)]).pipe(
+    filter(([ready, error]) => ready || !!error),
+    take(1),
+    map(([ready]) => (ready && canAccess() ? true : redirect())),
+  );
+};

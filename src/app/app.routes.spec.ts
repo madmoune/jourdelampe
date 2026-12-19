@@ -1,9 +1,12 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router, Routes } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { routes } from './app.routes';
 import { AiPortalState } from './features/ai-home/ai-portal-state';
+import { GameStore } from './features/riddles/game-store';
+import { META_ID, RIDDLE_PAGES, ZEBRA_ID } from './features/riddles/riddle-pages';
+import { ParticipantStore } from './features/riddles/participant-store';
 import { RIDDLE_OPEN_EARLY, RIDDLE_PREVIEW } from './features/riddles/riddle-release';
 
 @Component({ template: '<p>{{ preview ? "Aperçu" : "Public" }}</p>' })
@@ -44,7 +47,40 @@ function probeRoutes(config: Routes): Routes {
 describe('ouverture publique et liens de prévisualisation', () => {
   beforeEach(() => {
     vi.spyOn(Date, 'now').mockReturnValue(Date.parse('2026-12-31T16:59:59-05:00'));
-    TestBed.configureTestingModule({ providers: [provideRouter(probeRoutes(routes))] });
+    const catalog = Object.entries(RIDDLE_PAGES).map(([id, page]) => ({
+      id,
+      title: page.title,
+      prompt: '',
+      order: 0,
+    }));
+    const riddles = catalog.map((riddle) => ({
+      ...riddle,
+      solutions:
+        riddle.id === META_ID
+          ? []
+          : [{ participantId: 'alice', participantName: 'Alice', riddleId: riddle.id }],
+    }));
+    TestBed.configureTestingModule({
+      providers: [
+        provideRouter(probeRoutes(routes)),
+        {
+          provide: GameStore,
+          useValue: {
+            ready: signal(true),
+            error: signal(''),
+            catalog: signal(catalog),
+            manualUnlock: signal(false),
+            riddles: signal(riddles),
+            mode: signal('team'),
+            round: signal({ id: 'one', resetAt: 0 }),
+          },
+        },
+        {
+          provide: ParticipantStore,
+          useValue: { participant: signal(null), canSolve: signal(false) },
+        },
+      ],
+    });
   });
 
   afterEach(() => vi.restoreAllMocks());
@@ -79,6 +115,26 @@ describe('ouverture publique et liens de prévisualisation', () => {
     const released = await RouterTestingHarness.create();
     await released.navigateByUrl(path, RouteProbe);
     expect(TestBed.inject(Router).url).toBe(path);
+  });
+
+  it('redirige une énigme verrouillée vers la sélection', async () => {
+    vi.mocked(Date.now).mockReturnValue(Date.parse('2026-12-31T22:00:00Z'));
+    TestBed.overrideProvider(RIDDLE_OPEN_EARLY, { useValue: false });
+    TestBed.overrideProvider(GameStore, {
+      useValue: {
+        ready: signal(true),
+        error: signal(''),
+        catalog: signal([
+          { id: ZEBRA_ID, title: 'Zebra', prompt: '', order: 0, manualUnlocked: false },
+        ]),
+        manualUnlock: signal(true),
+        riddles: signal([]),
+        mode: signal('team'),
+      },
+    });
+    const harness = await RouterTestingHarness.create();
+    await harness.navigateByUrl('/enigmes/zebra-pretzel', RouteProbe);
+    expect(TestBed.inject(Router).url).toBe('/enigmes');
   });
 
   it('garde l’aperçu dans ses propres routes sans ouvrir le portail public', async () => {
