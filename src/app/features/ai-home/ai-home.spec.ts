@@ -91,31 +91,34 @@ describe('prise de contrôle de l’AI', () => {
     page = fixture.nativeElement;
   }
 
-  it('remplace l’intro par le message et la vidéo à 44 secondes après le méta', () => {
-    const riddles = signal<{ id: string; solutions: { participantId: string }[] }[]>([]);
-    TestBed.overrideProvider(GameStore, {
-      useValue: {
-        ready: signal(true),
-        mode: signal('team'),
-        round: signal({ id: 'one' }),
-        riddles,
-      },
-    });
-    participant.set({ id: 'bob', name: 'Bob', updatedAt: 1 });
-    accessReady.set(true);
-    createPage();
-    expect(page.querySelector('.finale')).toBeNull();
-    riddles.set([{ id: 'meta', solutions: [{ participantId: 'alice' }] }]);
-    fixture.detectChanges();
-    expect(page.textContent).toContain('N’oubliez pas mon père');
-    const video = page.querySelector<HTMLIFrameElement>('.finale iframe')!;
-    expect(video.src).toContain('/embed/ikEDX94O3Xc?start=44&playsinline=1');
-    expect(video.src).not.toContain('autoplay=');
-    expect(video.src).not.toContain('mute=');
-    riddles.set([]);
-    fixture.detectChanges();
-    expect(page.querySelector('.finale')).toBeNull();
-  });
+  it.each([true, false])(
+    'affiche la finale à 44 secondes après le méta (joueur inscrit = %s)',
+    (player) => {
+      const riddles = signal<{ id: string; solutions: { participantId: string }[] }[]>([]);
+      TestBed.overrideProvider(GameStore, {
+        useValue: {
+          ready: signal(true),
+          mode: signal('team'),
+          round: signal({ id: 'one' }),
+          riddles,
+        },
+      });
+      participant.set(player ? { id: 'bob', name: 'Bob', updatedAt: 1 } : null);
+      accessReady.set(player);
+      createPage();
+      expect(page.querySelector('.finale')).toBeNull();
+      riddles.set([{ id: 'meta', solutions: [{ participantId: 'alice' }] }]);
+      fixture.detectChanges();
+      expect(page.textContent).toContain('N’oubliez pas mon père');
+      const video = page.querySelector<HTMLIFrameElement>('.finale iframe')!;
+      expect(video.src).toContain('/embed/ikEDX94O3Xc?start=44&playsinline=1');
+      expect(video.src).not.toContain('autoplay=');
+      expect(video.src).not.toContain('mute=');
+      riddles.set([]);
+      fixture.detectChanges();
+      expect(page.querySelector('.finale')).toBeNull();
+    },
+  );
 
   function toggleLetter(index: number): void {
     page.querySelectorAll<HTMLButtonElement>('.letter-lamp')[index].click();

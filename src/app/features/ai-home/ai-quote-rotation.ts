@@ -4,34 +4,17 @@ import { AI_ARCHIVES } from './ai-content';
 
 export const QUOTE_ROTATION_MS = 12_000;
 
-/** Une seule horloge pour les encarts d’archives et la télévision. */
 @Injectable()
-export class AiQuoteRotation {
+export abstract class QuoteRotation {
   private readonly document = inject(DOCUMENT);
   private readonly media = this.document.defaultView?.matchMedia?.(
     '(prefers-reduced-motion: reduce)',
   );
   private readonly reducedMotion = signal(this.media?.matches ?? false);
   private readonly hidden = signal(this.document.hidden);
-  private readonly indexes = signal(AI_ARCHIVES.map(() => 0));
   readonly paused = signal(false);
-  readonly riddlesVisible = signal(true);
   readonly autoPlaying = computed(() => !this.paused() && !this.reducedMotion() && !this.hidden());
-  readonly archives = computed(() =>
-    AI_ARCHIVES.map((archive, index) => {
-      const quote = archive.quotes[this.indexes()[index]];
-      return {
-        ...archive,
-        quote: {
-          ...quote,
-          comment: this.riddlesVisible()
-            ? quote.comment
-            : (quote.beforeReleaseComment ?? quote.comment),
-        },
-        quoteNumber: this.indexes()[index] + 1,
-      };
-    }),
-  );
+  abstract advance(): void;
 
   constructor() {
     const onVisibilityChange = () => this.hidden.set(this.document.hidden);
@@ -49,6 +32,28 @@ export class AiQuoteRotation {
       onCleanup(() => clearInterval(timer));
     });
   }
+}
+
+/** Une seule horloge pour les encarts d’archives et la télévision. */
+@Injectable()
+export class AiQuoteRotation extends QuoteRotation {
+  private readonly indexes = signal(AI_ARCHIVES.map(() => 0));
+  readonly riddlesVisible = signal(true);
+  readonly archives = computed(() =>
+    AI_ARCHIVES.map((archive, index) => {
+      const quote = archive.quotes[this.indexes()[index]];
+      return {
+        ...archive,
+        quote: {
+          ...quote,
+          comment: this.riddlesVisible()
+            ? quote.comment
+            : (quote.beforeReleaseComment ?? quote.comment),
+        },
+        quoteNumber: this.indexes()[index] + 1,
+      };
+    }),
+  );
 
   advance(archiveIndex?: number): void {
     this.indexes.update((indexes) =>

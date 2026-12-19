@@ -1,4 +1,5 @@
-import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { QuoteRotation } from '../ai-home/ai-quote-rotation';
 import { RouterLink } from '@angular/router';
 import { GameTimePipe } from './game-time.pipe';
 import { GameStore, MANUAL_SOLVER_ID } from './game-store';
@@ -18,10 +19,45 @@ interface TeamProgressEntry {
   selector: 'app-team-progress',
   imports: [RouterLink, GameTimePipe],
   templateUrl: './team-progress.html',
-  styleUrl: './team-progress.scss',
+  styleUrls: ['./riddle-layout.scss', './team-progress.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class TeamProgress {
+export class TeamProgress extends QuoteRotation {
+  private readonly turn = signal(0);
+  protected readonly metaSolved = computed(() =>
+    this.entries().some((entry) => entry.meta && this.isSolved(entry)),
+  );
+  protected readonly comment = computed(() => {
+    const index = this.turn();
+    if (this.metaSolved())
+      return [
+        'Bravo, vous avez sauvé le party. Je vais faire semblant d’avoir eu peur.',
+        'J’ai gardé les heures de résolution. Pour quand tout le monde dira « je l’avais ».',
+        'Vous avez eu le dernier mot. Profitez-en, ça m’arrive rarement.',
+      ][index % 3];
+    if (this.game.teamMetaUnlocked())
+      return [
+        'Le méta est ouvert. Vous pouvez arrêter de vérifier si le méta est ouvert.',
+        'Une dernière énigme. Je vous laisse choisir qui va dire « c’était évident » après.',
+        'J’ai débloqué le méta. À votre tour de débloquer.',
+      ][index % 3];
+    const lines = [
+      this.solvedCount()
+        ? 'J’ai mis les réussites en vert. Ça vous va bien, vous devriez en porter plus souvent.'
+        : 'Le zéro est bien centré. Vous pouvez le remplacer quand vous voulez.',
+      'Oui, le tableau se met à jour tout seul. Les énigmes, par contre…',
+      'J’adore quand vous dites « on est proches ». C’est tellement libre comme unité de mesure.',
+      'Je vois que le comité « relire la question à voix haute » est très actif.',
+      'Prenez votre temps. J’ai juste un décompte géant pour décorer.',
+      'J’ai prévu de la place pour tous vos noms. Quel optimisme de ma part.',
+    ];
+    return lines[index % lines.length];
+  });
+
+  advance(): void {
+    this.turn.update((turn) => turn + 1);
+  }
+
   protected readonly game = inject(GameStore);
   private readonly preview = inject(RIDDLE_PREVIEW);
   protected readonly homePath = (this.preview ? RIDDLE_PREVIEW_PATH : '') + RIDDLE_LIST_PATH;
@@ -72,7 +108,7 @@ export class TeamProgress {
   protected status(entry: TeamProgressEntry): string {
     if (!entry.configured) return 'À venir';
     if (this.isLocked(entry)) return 'Verrouillé';
-    if (this.isSolved(entry)) return 'Résolue';
+    if (this.isSolved(entry)) return entry.meta ? '✓ Résolu' : '✓ Résolue';
     return entry.meta ? 'Déverrouillé · non résolu' : 'Non résolue';
   }
 

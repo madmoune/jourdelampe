@@ -61,6 +61,14 @@ describe('résumé de l’avancement de l’équipe', () => {
     expect(page.querySelector('.progress-card.meta')?.textContent).toContain('Verrouillé');
     expect(page.textContent).not.toContain('Réponse privée à ne pas afficher');
     expect(page.textContent).not.toContain('Réponse méta privée');
+    const comment = page.querySelector('aside p')!;
+    const initial = comment.textContent;
+    page.querySelector<HTMLButtonElement>('[aria-label="Réplique suivante"]')!.click();
+    fixture.detectChanges();
+    expect(comment.textContent).not.toBe(initial);
+    metaUnlocked.set(true);
+    fixture.detectChanges();
+    expect(comment.textContent).toContain('dernière énigme');
 
     mode.set('individual');
     fixture.detectChanges();

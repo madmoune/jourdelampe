@@ -3,14 +3,24 @@
   <div class="puzzle-shell">
     <header class="puzzle-header">
       <a [routerLink]="homePath">← Retour aux énigmes</a>
-      <span>AVANCEMENT DE L’ÉQUIPE</span>
+      <span>LE JOUR DE L’AI</span>
     </header>
     <main id="team-progress-content" class="puzzle-main" tabindex="-1">
       <div class="puzzle-heading">
         <h1>Avancement de l’équipe</h1>
-        <p class="flavor-text">
-          Suivez les énigmes déjà résolues et les membres qui ont trouvé la réponse en premier.
-        </p>
+        @if (game.ready() && !game.error() && game.mode() === 'team') {
+          <div class="progress-summary" role="status">
+            <strong>{{ solvedCount() }} / {{ regularEntries().length }}</strong>
+            énigmes résolues
+            <span>{{
+              metaSolved()
+                ? 'Méta résolu'
+                : game.teamMetaUnlocked()
+                  ? 'Méta déverrouillé'
+                  : 'Méta verrouillé'
+            }}</span>
+          </div>
+        }
       </div>
 
       @if (game.error()) {
@@ -26,17 +36,24 @@
           </p>
         </section>
       } @else {
-        <section class="progress-summary" aria-label="Résumé de la progression">
-          <div>
-            <strong>{{ solvedCount() }} / {{ regularEntries().length }}</strong>
-            <span>énigmes régulières résolues</span>
+        <aside class="retro-window" aria-label="Commentaires de l’AI">
+          <div class="window-title">
+            <span>AI.EXE · COMMENTAIRES</span>
+            <div>
+              @if (autoPlaying() || paused()) {
+                <button type="button" (click)="paused.set(!paused())">
+                  {{ paused() ? 'Reprendre' : 'Pause' }}
+                </button>
+              }
+              <button type="button" (click)="advance()" aria-label="Réplique suivante">
+                Suivante →
+              </button>
+            </div>
           </div>
-          <div [class.unlocked]="game.teamMetaUnlocked()">
-            <strong>{{ game.teamMetaUnlocked() ? 'Méta déverrouillé' : 'Méta verrouillé' }}</strong>
-            <span>Le méta s’ouvre après toutes les énigmes régulières.</span>
-          </div>
-        </section>
-        <p class="privacy-note">Les réponses des énigmes ne sont pas affichées sur cette page.</p>
+          <p>
+            <img src="images/ai/ai-computer.svg" alt="" width="64" height="58" />{{ comment() }}
+          </p>
+        </aside>
         <ol class="progress-list">
           @for (entry of entries(); track entry.id; let number = $index) {
             <li
@@ -56,7 +73,6 @@
               </div>
 
               @if (isSolved(entry)) {
-                <div class="solver-heading">Résolue par</div>
                 <ul class="solver-list" aria-label="Personnes ayant résolu cette énigme">
                   @for (solution of entry.solutions; track solution.participantId) {
                     <li>
@@ -67,12 +83,6 @@
                     </li>
                   }
                 </ul>
-              } @else if (isLocked(entry)) {
-                <p class="progress-note">Les énigmes régulières doivent toutes être résolues.</p>
-              } @else if (entry.configured) {
-                <p class="progress-note">Personne n’a encore résolu cette énigme.</p>
-              } @else {
-                <p class="progress-note">Cette énigme n’est pas encore configurée.</p>
               }
             </li>
           }
