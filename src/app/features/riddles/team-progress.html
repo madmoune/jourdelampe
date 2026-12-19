@@ -68,10 +68,11 @@
         </aside>
         <ol class="progress-list">
           @for (entry of entries(); track entry.id; let number = $index) {
+            @let locked = isLocked(entry);
             <li
               class="progress-card"
               [class.solved]="isSolved(entry)"
-              [class.locked]="isLocked(entry)"
+              [class.locked]="locked"
               [class.meta]="entry.meta"
             >
               <div class="progress-card-heading">
@@ -80,7 +81,24 @@
                 </span>
                 <div>
                   <h2>{{ entry.title }}</h2>
-                  <p class="progress-status">{{ status(entry) }}</p>
+                  <p class="progress-status">
+                    @if (entry.riddle) {
+                      <span class="access-state">
+                        <span aria-hidden="true">{{ locked ? '🔒' : '🔓' }}</span>
+                        {{
+                          entry.meta
+                            ? locked
+                              ? 'Verrouillé'
+                              : 'Déverrouillé'
+                            : locked
+                              ? 'Bloquée'
+                              : 'Débloquée'
+                        }}
+                      </span>
+                      ·
+                    }
+                    {{ status(entry) }}
+                  </p>
                 </div>
               </div>
 

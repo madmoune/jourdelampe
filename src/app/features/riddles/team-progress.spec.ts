@@ -4,6 +4,7 @@ import { provideRouter } from '@angular/router';
 import { GameStore } from './game-store';
 import { TeamProgress } from './team-progress';
 import { ZEBRA_ID } from './riddle-pages';
+import { RIDDLE_PREVIEW } from './riddle-release';
 
 describe('résumé de l’avancement de l’équipe', () => {
   beforeEach(() => {
@@ -52,73 +53,87 @@ describe('résumé de l’avancement de l’équipe', () => {
     },
   );
 
-  it('affiche les énigmes, les personnes et les heures sans afficher de réponse', async () => {
-    const mode = signal<'team' | 'individual'>('team');
-    const metaUnlocked = signal(false);
-    const riddles = signal([
-      {
-        id: ZEBRA_ID,
-        title: 'Zebra Pretzel',
-        prompt: 'Réponse privée à ne pas afficher',
-        order: 0,
-        solutions: [
+  it.each([false, true])(
+    'actualise le verrou sans masquer les réussites (aperçu = %s)',
+    async (preview) => {
+      const mode = signal<'team' | 'individual'>('team');
+      const metaUnlocked = signal(false);
+      const riddles = signal([
+        {
+          id: ZEBRA_ID,
+          title: 'Zebra Pretzel',
+          prompt: 'Réponse privée à ne pas afficher',
+          order: 0,
+          solutions: [
+            {
+              participantId: 'alice',
+              participantName: 'Alice',
+              riddleId: ZEBRA_ID,
+              riddleTitle: 'Zebra Pretzel',
+              roundId: 'one',
+              solvedAt: Date.parse('2026-12-31T18:00:00-05:00'),
+            },
+          ],
+        },
+        {
+          id: 'meta',
+          title: 'Hommage à mon père (méta)',
+          prompt: 'Réponse méta privée',
+          order: 8,
+          solutions: [],
+        },
+      ]);
+      TestBed.configureTestingModule({
+        imports: [TeamProgress],
+        providers: [
+          provideRouter([]),
+          { provide: RIDDLE_PREVIEW, useValue: preview },
           {
-            participantId: 'alice',
-            participantName: 'Alice',
-            riddleId: ZEBRA_ID,
-            riddleTitle: 'Zebra Pretzel',
-            roundId: 'one',
-            solvedAt: Date.parse('2026-12-31T18:00:00-05:00'),
+            provide: GameStore,
+            useValue: {
+              error: signal(''),
+              ready: signal(true),
+              manualUnlock: signal(true),
+              mode,
+              riddles,
+              teamMetaUnlocked: metaUnlocked,
+            },
           },
         ],
-      },
-      {
-        id: 'meta',
-        title: 'Hommage à mon père (méta)',
-        prompt: 'Réponse méta privée',
-        order: 8,
-        solutions: [],
-      },
-    ]);
-    TestBed.configureTestingModule({
-      imports: [TeamProgress],
-      providers: [
-        provideRouter([]),
-        {
-          provide: GameStore,
-          useValue: {
-            error: signal(''),
-            ready: signal(true),
-            mode,
-            riddles,
-            teamMetaUnlocked: metaUnlocked,
-          },
-        },
-      ],
-    });
-    const fixture = TestBed.createComponent(TeamProgress);
-    await fixture.whenStable();
-    const page = fixture.nativeElement as HTMLElement;
+      });
+      const fixture = TestBed.createComponent(TeamProgress);
+      await fixture.whenStable();
+      const page = fixture.nativeElement as HTMLElement;
 
-    expect(page.querySelector('h1')?.textContent).toContain('Avancement de l’équipe');
-    expect(page.querySelectorAll('.progress-card')).toHaveLength(9);
-    expect(page.querySelector('.progress-card')?.textContent).toContain('Alice');
-    expect(page.querySelector('.progress-card time')?.textContent).toContain('18:00:00');
-    expect(page.querySelector('.progress-card.meta')?.textContent).toContain('Verrouillé');
-    expect(page.textContent).not.toContain('Réponse privée à ne pas afficher');
-    expect(page.textContent).not.toContain('Réponse méta privée');
-    const comment = page.querySelector('aside p')!;
-    const initial = comment.textContent;
-    page.querySelector<HTMLButtonElement>('[aria-label="Réplique suivante"]')!.click();
-    fixture.detectChanges();
-    expect(comment.textContent).not.toBe(initial);
-    metaUnlocked.set(true);
-    fixture.detectChanges();
-    expect(comment.textContent).toContain('dernière énigme');
+      expect(page.querySelector('h1')?.textContent).toContain('Avancement de l’équipe');
+      expect(page.querySelectorAll('.progress-card')).toHaveLength(9);
+      const card = page.querySelector('.progress-card')!;
+      expect(card.textContent).toContain('Bloquée');
+      expect(card.textContent).toContain('✓ Résolue');
+      for (const manualUnlocked of [true, false]) {
+        riddles.update((items) => items.map((item) => ({ ...item, manualUnlocked })));
+        fixture.detectChanges();
+        expect(card.textContent).toContain(manualUnlocked ? 'Débloquée' : 'Bloquée');
+        expect(card.classList.contains('locked')).toBe(!manualUnlocked);
+      }
+      expect(page.querySelector('.progress-card')?.textContent).toContain('Alice');
+      expect(page.querySelector('.progress-card time')?.textContent).toContain('18:00:00');
+      expect(page.querySelector('.progress-card.meta')?.textContent).toContain('Verrouillé');
+      expect(page.textContent).not.toContain('Réponse privée à ne pas afficher');
+      expect(page.textContent).not.toContain('Réponse méta privée');
+      const comment = page.querySelector('aside p')!;
+      const initial = comment.textContent;
+      page.querySelector<HTMLButtonElement>('[aria-label="Réplique suivante"]')!.click();
+      fixture.detectChanges();
+      expect(comment.textContent).not.toBe(initial);
+      metaUnlocked.set(true);
+      fixture.detectChanges();
+      expect(comment.textContent).toContain('dernière énigme');
 
-    mode.set('individual');
-    fixture.detectChanges();
-    expect(page.textContent).toContain('Mode individuel actif');
-    expect(page.querySelector('.progress-list')).toBeNull();
-  });
+      mode.set('individual');
+      fixture.detectChanges();
+      expect(page.textContent).toContain('Mode individuel actif');
+      expect(page.querySelector('.progress-list')).toBeNull();
+    },
+  );
 });

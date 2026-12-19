@@ -12,14 +12,14 @@ import { QuoteRotation } from '../ai-home/ai-quote-rotation';
 import { RouterLink } from '@angular/router';
 import { GameTimePipe } from './game-time.pipe';
 import { GameStore, MANUAL_SOLVER_ID } from './game-store';
-import type { RiddleSolution } from './game.model';
+import type { GameRiddle, RiddleSolution } from './game.model';
 import { isAdultRegularRiddle, META_ID, RIDDLE_LIST_PATH, RIDDLE_PAGES } from './riddle-pages';
-import { RIDDLE_PREVIEW, RIDDLE_PREVIEW_PATH } from './riddle-release';
+import { RiddleRelease, RIDDLE_PREVIEW, RIDDLE_PREVIEW_PATH } from './riddle-release';
 
 interface TeamProgressEntry {
   readonly id: string;
   readonly title: string;
-  readonly configured: boolean;
+  readonly riddle?: GameRiddle;
   readonly meta: boolean;
   readonly solutions: readonly RiddleSolution[];
 }
@@ -103,6 +103,7 @@ export class TeamProgress extends QuoteRotation {
 
   protected readonly game = inject(GameStore);
   private readonly preview = inject(RIDDLE_PREVIEW);
+  private readonly release = inject(RiddleRelease);
   protected readonly homePath = (this.preview ? RIDDLE_PREVIEW_PATH : '') + RIDDLE_LIST_PATH;
   protected readonly entries = computed<readonly TeamProgressEntry[]>(() => {
     const liveById = new Map(this.game.riddles().map((riddle) => [riddle.id, riddle]));
@@ -115,7 +116,7 @@ export class TeamProgress extends QuoteRotation {
       entries.push({
         id,
         title: live?.title || page.title,
-        configured: !!live,
+        riddle: live,
         meta: id === META_ID,
         solutions: live?.solutions ?? [],
       });
@@ -126,7 +127,7 @@ export class TeamProgress extends QuoteRotation {
         entries.push({
           id: riddle.id,
           title: riddle.title,
-          configured: true,
+          riddle,
           meta: false,
           solutions: riddle.solutions,
         });
@@ -141,18 +142,22 @@ export class TeamProgress extends QuoteRotation {
   );
 
   protected isLocked(entry: TeamProgressEntry): boolean {
-    return entry.meta && !this.game.teamMetaUnlocked();
+    if (entry.meta) return !this.game.teamMetaUnlocked();
+    if (!entry.riddle) return false;
+    return (
+      (!this.preview && !this.release.released()) ||
+      !this.release.isUnlocked(entry.riddle, this.game.manualUnlock(), this.preview)
+    );
   }
 
   protected isSolved(entry: TeamProgressEntry): boolean {
-    return entry.solutions.length > 0 && !this.isLocked(entry);
+    return entry.solutions.length > 0 && (!entry.meta || this.game.teamMetaUnlocked());
   }
 
   protected status(entry: TeamProgressEntry): string {
-    if (!entry.configured) return 'À venir';
-    if (this.isLocked(entry)) return 'Verrouillé';
+    if (!entry.riddle) return 'À venir';
     if (this.isSolved(entry)) return entry.meta ? '✓ Résolu' : '✓ Résolue';
-    return entry.meta ? 'Déverrouillé · non résolu' : 'Non résolue';
+    return entry.meta ? 'Non résolu' : 'Non résolue';
   }
 
   protected solverName(solution: RiddleSolution): string {

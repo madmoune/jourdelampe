@@ -168,8 +168,7 @@ button + button {
 }
 
 .progress-card.locked {
-  border-color: #6b5b83;
-  opacity: 0.82;
+  border-style: dashed;
 }
 
 .progress-card-heading {
@@ -203,8 +202,11 @@ button + button {
   color: var(--puzzle-accent);
 }
 
-.progress-card.locked .progress-status {
-  color: #d1bfdc;
+.access-state {
+  color: #a6e7dc;
+}
+.locked .access-state {
+  color: #ffbcac;
 }
 
 .solver-list {
