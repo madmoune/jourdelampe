@@ -44,9 +44,8 @@ export class RiddleRelease {
     manualMode: boolean,
     preview = false,
   ): boolean {
-    if (this.openEarly) return true;
     if (manualMode) return riddle.manualUnlocked === true;
-    if (preview) return true;
+    if (preview || this.openEarly) return true;
     return this.now() >= Date.parse(EVENT.riddlesOpenAt) + riddle.order * RIDDLE_UNLOCK_INTERVAL_MS;
   }
 
@@ -73,11 +72,10 @@ export const requireRiddleAccess: CanMatchFn = (route) => {
   const canAccess = () => {
     if (!game.ready()) return false;
     if (id === META_ID) return metaUnlocked?.() ?? false;
+    const manualMode = game.manualUnlock();
+    if (preview && !manualMode) return true;
     const riddle = game.catalog().find((entry) => entry.id === id);
-    const manualMode = game.manualUnlock?.();
-    return (
-      manualMode === undefined || (!!riddle && release.isUnlocked(riddle, manualMode, preview))
-    );
+    return !!riddle && release.isUnlocked(riddle, manualMode, preview);
   };
   const redirect = () =>
     router.createUrlTree([preview ? RIDDLE_PREVIEW_PATH + RIDDLE_LIST_PATH : RIDDLE_LIST_PATH]);

@@ -35,6 +35,7 @@ describe('page dédiée aux énigmes', () => {
           useValue: {
             error: signal(''),
             ready: signal(true),
+            manualUnlock: signal(false),
             mode: signal('team'),
             round: signal(null),
             riddles: signal([

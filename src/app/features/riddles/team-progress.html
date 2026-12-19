@@ -36,6 +36,18 @@
           </p>
         </section>
       } @else {
+        @if (!metaSolved()) {
+          <div class="deadline" [class.expired]="expired()">
+            @if (expired()) {
+              <strong role="alert">Minuit ! Partie terminée — l’équipe a perdu.</strong>
+            } @else {
+              <span>Résolvez le méta avant minuit ou vous perdez la partie.</span>
+              <strong role="timer" aria-label="Temps restant avant minuit à Montréal">{{
+                clock()
+              }}</strong>
+            }
+          </div>
+        }
         <aside class="retro-window" aria-label="Commentaires de l’AI">
           <div class="window-title">
             <span>AI.EXE · COMMENTAIRES</span>

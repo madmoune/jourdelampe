@@ -192,3 +192,24 @@ button + button {
     width: 42px;
   }
 }
+.deadline {
+  display: flex;
+  flex-wrap: wrap-reverse;
+  align-items: center;
+  justify-content: center;
+  gap: 4px 24px;
+  margin-bottom: 14px;
+  padding: 8px 14px;
+  background: #100c23;
+  border: 1px solid #996077;
+  text-align: center;
+}
+.deadline strong {
+  color: #ff8993;
+  font:
+    bold clamp(26px, 3vw, 40px)/1.15 'Courier New',
+    monospace;
+}
+.deadline.expired strong {
+  font-size: 22px;
+}

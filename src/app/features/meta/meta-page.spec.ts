@@ -4,6 +4,7 @@ import { provideRouter } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { routes } from '../../app.routes';
 import { GameStore } from '../riddles/game-store';
+import { RiddleHub } from '../riddles/riddle-hub';
 import { ParticipantStore } from '../riddles/participant-store';
 import { RiddleAttempts } from '../riddles/riddle-attempts';
 import { RIDDLE_COUNT } from '../riddles/riddle-pages';
@@ -33,6 +34,8 @@ describe('page du méta', () => {
             canSolve: signal(true),
             participant: signal({ id: 'alice', name: 'Alice' }),
             loading: signal(false),
+            saving: signal(false),
+            error: signal(''),
           },
         },
         {
@@ -241,10 +244,8 @@ describe('page du méta', () => {
 
   it('applique le verrou sur la route publique, même si elle est ouverte directement', async () => {
     const harness = await RouterTestingHarness.create();
-    await harness.navigateByUrl('/enigmes/hommage-a-mon-pere', MetaPage);
-    const page = harness.routeNativeElement!;
-    expect(page.textContent).toContain('Résous les huit énigmes');
-    expect(page.querySelector('app-meta-grid')).toBeNull();
+    await harness.navigateByUrl('/enigmes/hommage-a-mon-pere', RiddleHub);
+    expect(harness.routeNativeElement?.querySelector('.meta-status .puzzle-link')).toBeNull();
 
     riddles.set(
       Array.from({ length: RIDDLE_COUNT }, (_, index) => ({
@@ -252,7 +253,8 @@ describe('page du méta', () => {
         solutions: [{ participantId: 'bob' }],
       })),
     );
-    harness.detectChanges();
+    await harness.navigateByUrl('/enigmes/hommage-a-mon-pere', MetaPage);
+    const page = harness.routeNativeElement!;
     expect(page.querySelector('app-meta-grid')).not.toBeNull();
 
     riddles.set([]);
@@ -263,10 +265,9 @@ describe('page du méta', () => {
   it('garde le méta verrouillé dans l’aperçu sans les huit résolutions', async () => {
     TestBed.overrideProvider(META_PREVIEW_UNLOCKED, { useValue: false });
     const harness = await RouterTestingHarness.create();
-    await harness.navigateByUrl('/apercu-ia/enigmes/hommage-a-mon-pere', MetaPage);
+    await harness.navigateByUrl('/apercu-ia/enigmes/hommage-a-mon-pere', RiddleHub);
     const page = harness.routeNativeElement!;
-
-    expect(page.textContent).toContain('Résous les huit énigmes');
+    expect(page.querySelector('.meta-status .puzzle-link')).toBeNull();
     expect(page.querySelector('app-meta-grid')).toBeNull();
   });
 

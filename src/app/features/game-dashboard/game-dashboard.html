@@ -105,7 +105,7 @@
           (click)="changeUnlockMode(true)"
         >
           <strong>Blocage manuel</strong>
-          <span>Débloque chaque énigme au moment choisi avec son bouton dédié.</span>
+          <span>Active ou coupe l’accès à chaque énigme avec son interrupteur.</span>
         </button>
       </div>
     </section>
@@ -241,17 +241,13 @@
               <div class="card-heading">
                 <h3>{{ riddle.title }}</h3>
                 <span class="badge">
-                  @if (riddle.solutions.length) {
-                    Résolue
-                  } @else if (
-                    store.game.manualUnlock() &&
-                    isManualUnlockable(riddle) &&
-                    riddle.manualUnlocked !== true
-                  ) {
-                    Bloquée manuellement
-                  } @else {
-                    {{ riddle.configured ? 'Non résolue' : 'À venir' }}
-                  }
+                  {{
+                    riddle.solutions.length
+                      ? 'Résolue'
+                      : riddle.configured
+                        ? 'Non résolue'
+                        : 'À venir'
+                  }}
                 </span>
               </div>
               <div class="riddle-answer">
@@ -298,15 +294,15 @@
                 @if (store.game.manualUnlock() && isManualUnlockable(riddle)) {
                   <button
                     type="button"
-                    class="secondary"
+                    class="secondary access-switch"
+                    role="switch"
+                    [attr.aria-label]="'Accès des joueurs à « ' + riddle.title + ' »'"
+                    [attr.aria-checked]="riddle.manualUnlocked === true"
                     [disabled]="busy()"
                     (click)="toggleRiddleUnlock(riddle)"
                   >
-                    {{
-                      riddle.manualUnlocked === true
-                        ? 'Verrouiller pour les joueurs'
-                        : 'Débloquer pour les joueurs'
-                    }}
+                    <span aria-hidden="true"></span>
+                    {{ riddle.manualUnlocked === true ? 'Débloquée' : 'Bloquée' }}
                   </button>
                 }
                 <button

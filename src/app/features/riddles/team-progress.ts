@@ -1,4 +1,13 @@
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  effect,
+  inject,
+  signal,
+} from '@angular/core';
+import { EVENT } from '../../core/config/event.config';
+import { countdownUntil } from '../../core/utils/countdown';
 import { QuoteRotation } from '../ai-home/ai-quote-rotation';
 import { RouterLink } from '@angular/router';
 import { GameTimePipe } from './game-time.pipe';
@@ -27,21 +36,49 @@ export class TeamProgress extends QuoteRotation {
   protected readonly metaSolved = computed(() =>
     this.entries().some((entry) => entry.meta && this.isSolved(entry)),
   );
-  protected readonly comment = computed(() => {
-    const index = this.turn();
+  private readonly now = signal(Date.now());
+  private readonly remaining = computed(() =>
+    countdownUntil(EVENT.newYearAt, Math.floor(this.now() / 1000) * 1000),
+  );
+  protected readonly expired = computed(() => this.remaining().complete);
+  protected readonly clock = computed(() => {
+    const { days, hours, minutes, seconds } = this.remaining();
+    const time = [hours, minutes, seconds].map((value) => String(value).padStart(2, '0')).join(':');
+    return days ? `${days} j ${time}` : time;
+  });
+
+  constructor() {
+    super();
+    effect((cleanup) => {
+      if (this.metaSolved() || this.expired()) return;
+      const timer = setInterval(() => this.now.set(Date.now()), 1000);
+      cleanup(() => clearInterval(timer));
+    });
+  }
+
+  private readonly lines = computed(() => {
     if (this.metaSolved())
       return [
         'Bravo, vous avez sauvé le party. Je vais faire semblant d’avoir eu peur.',
         'J’ai gardé les heures de résolution. Pour quand tout le monde dira « je l’avais ».',
         'Vous avez eu le dernier mot. Profitez-en, ça m’arrive rarement.',
-      ][index % 3];
+        'J’avais préparé un discours de victoire. Le mien. Quel gaspillage.',
+      ];
+    if (this.expired())
+      return [
+        'Bonne année ! Je vous souhaite de finir ce que vous commencez.',
+        'Minuit pile. Au moins, quelqu’un ici a respecté son échéance.',
+        'J’ai vérifié les règlements. « On l’avait presque » ne compte toujours pas.',
+      ];
     if (this.game.teamMetaUnlocked())
       return [
         'Le méta est ouvert. Vous pouvez arrêter de vérifier si le méta est ouvert.',
         'Une dernière énigme. Je vous laisse choisir qui va dire « c’était évident » après.',
         'J’ai débloqué le méta. À votre tour de débloquer.',
-      ][index % 3];
-    const lines = [
+        'Huit énigmes résolues et tout le monde regarde la même personne. Bel esprit d’équipe.',
+        'Si vous trouvez la réponse avant minuit, je vous laisse même finir votre phrase.',
+      ];
+    return [
       this.solvedCount()
         ? 'J’ai mis les réussites en vert. Ça vous va bien, vous devriez en porter plus souvent.'
         : 'Le zéro est bien centré. Vous pouvez le remplacer quand vous voulez.',
@@ -50,9 +87,15 @@ export class TeamProgress extends QuoteRotation {
       'Je vois que le comité « relire la question à voix haute » est très actif.',
       'Prenez votre temps. J’ai juste un décompte géant pour décorer.',
       'J’ai prévu de la place pour tous vos noms. Quel optimisme de ma part.',
+      'Chaque fois que quelqu’un dit « attends, j’ai une idée », je repars le chrono. Non, je niaise.',
+      'Vous avez essayé de lire la consigne jusqu’au bout ou vous gardez ça pour le sprint final ?',
+      'Un gros merci à la personne qui tient le bol de chips. Ça libère les autres pour réfléchir.',
+      'Vous pouvez vous séparer les énigmes. Je dis ça pour les six qui regardent le même écran.',
+      'J’ai demandé à minuit de vous attendre. Il a trouvé ça drôle aussi.',
+      'Ça fait plaisir de vous voir vérifier l’heure. Moi aussi, je trouve que ça presse.',
     ];
-    return lines[index % lines.length];
   });
+  protected readonly comment = computed(() => this.lines()[this.turn() % this.lines().length]);
 
   advance(): void {
     this.turn.update((turn) => turn + 1);

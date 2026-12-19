@@ -470,3 +470,29 @@ button.secondary {
     grid-column: auto;
   }
 }
+.access-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 160px;
+}
+.access-switch span {
+  width: 42px;
+  padding: 3px;
+  border-radius: 14px;
+  background: #804336;
+}
+.access-switch span::before {
+  content: '';
+  display: block;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: white;
+}
+.access-switch[aria-checked='true'] span {
+  background: #286047;
+}
+.access-switch[aria-checked='true'] span::before {
+  margin-left: auto;
+}

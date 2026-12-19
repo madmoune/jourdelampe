@@ -1,6 +1,6 @@
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
+import { provideRouter, Router } from '@angular/router';
 import { GameStore } from './game-store';
 import { ParticipantStore } from './participant-store';
 import { RiddlePage } from './riddle-page';
@@ -18,11 +18,10 @@ class RiddlePageHost {
 
 describe('accès direct à une énigme', () => {
   it('affiche le verrouillage manuel au lieu du formulaire de réponse', async () => {
-    const manualUnlocked = signal(false);
     TestBed.configureTestingModule({
       imports: [RiddlePageHost],
       providers: [
-        provideRouter([]),
+        provideRouter([{ path: 'enigmes', component: RiddlePageHost }]),
         {
           provide: ParticipantStore,
           useValue: {
@@ -44,7 +43,7 @@ describe('accès direct à une énigme', () => {
                 title: 'Zebra Pretzel',
                 prompt: '',
                 order: 0,
-                manualUnlocked,
+                manualUnlocked: false,
               },
             ]),
           },
@@ -59,5 +58,6 @@ describe('accès direct à une énigme', () => {
       'Cette énigme est verrouillée',
     );
     expect(page.querySelector('app-riddle-answer')).toBeNull();
+    expect(TestBed.inject(Router).url).toBe('/enigmes');
   });
 });

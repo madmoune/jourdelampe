@@ -45,10 +45,9 @@ export class RiddleSubmissions {
       throw new Error('Cette énigme est indisponible pour le moment.');
     const manualMode = this.game.manualUnlock?.();
     if (
-      !this.preview &&
       manualMode !== undefined &&
       isAdultRegularRiddle(riddleId) &&
-      !this.release.isUnlocked(riddle, manualMode)
+      !this.release.isUnlocked(riddle, manualMode, this.preview)
     )
       throw new Error('Cette énigme est verrouillée pour le moment.');
     if (!this.preview && riddleId === META_ID && !this.progress.metaUnlocked()) {

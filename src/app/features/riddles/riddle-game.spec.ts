@@ -15,7 +15,7 @@ import {
   RIDDLE_COUNT,
   ZEBRA_ID,
 } from './riddle-pages';
-import { META_PREVIEW_UNLOCKED, RIDDLE_PREVIEW } from './riddle-release';
+import { META_PREVIEW_UNLOCKED, RIDDLE_OPEN_EARLY, RIDDLE_PREVIEW } from './riddle-release';
 
 describe('liens du catalogue des énigmes', () => {
   it.each([
@@ -217,51 +217,56 @@ describe('liens du catalogue des énigmes', () => {
     expect(card.querySelector('app-riddle-spoiler')).toBeNull();
   });
 
-  it('masque les énigmes non débloquées en mode de blocage manuel', async () => {
-    const manualUnlock = signal(true);
-    const riddles = [
-      {
-        id: ZEBRA_ID,
-        title: 'Zebra Pretzel',
-        prompt: '',
-        order: 0,
-        manualUnlocked: false,
-        solutions: [],
-      },
-      {
-        id: FOURCHETTE_ID,
-        title: 'La Fourchette',
-        prompt: '',
-        order: 1,
-        manualUnlocked: true,
-        solutions: [],
-      },
-    ];
-    TestBed.configureTestingModule({
-      imports: [RiddleGame],
-      providers: [
-        provideRouter([]),
-        { provide: ParticipantStore, useValue: { participant: signal(null) } },
+  it.each([false, true])(
+    'respecte le blocage manuel même en accès anticipé (aperçu = %s)',
+    async (preview) => {
+      const manualUnlock = signal(true);
+      const riddles = [
         {
-          provide: GameStore,
-          useValue: {
-            error: signal(''),
-            ready: signal(true),
-            round: signal(null),
-            mode: signal('team'),
-            manualUnlock,
-            catalog: signal(riddles),
-            riddles: signal(riddles),
-          },
+          id: ZEBRA_ID,
+          title: 'Zebra Pretzel',
+          prompt: '',
+          order: 0,
+          manualUnlocked: false,
+          solutions: [],
         },
-      ],
-    });
-    const fixture = TestBed.createComponent(RiddleGame);
-    await fixture.whenStable();
-    const cards = fixture.nativeElement.querySelectorAll('.riddle:not(.meta-status)');
-    expect(cards[0].textContent).toContain('Verrouillée');
-    expect(cards[0].querySelector('.puzzle-link')).toBeNull();
-    expect(cards[1].textContent).toContain('Non résolue');
-    expect(cards[1].querySelector('.puzzle-link')).not.toBeNull();
-  });
+        {
+          id: FOURCHETTE_ID,
+          title: 'La Fourchette',
+          prompt: '',
+          order: 1,
+          manualUnlocked: true,
+          solutions: [],
+        },
+      ];
+      TestBed.configureTestingModule({
+        imports: [RiddleGame],
+        providers: [
+          provideRouter([]),
+          { provide: ParticipantStore, useValue: { participant: signal(null) } },
+          {
+            provide: GameStore,
+            useValue: {
+              error: signal(''),
+              ready: signal(true),
+              round: signal(null),
+              mode: signal('team'),
+              manualUnlock,
+              catalog: signal(riddles),
+              riddles: signal(riddles),
+            },
+          },
+        ],
+      });
+      TestBed.overrideProvider(RIDDLE_PREVIEW, { useValue: preview });
+      TestBed.overrideProvider(RIDDLE_OPEN_EARLY, { useValue: true });
+      const fixture = TestBed.createComponent(RiddleGame);
+      await fixture.whenStable();
+      const cards = fixture.nativeElement.querySelectorAll('.riddle:not(.meta-status)');
+      expect(cards[0].textContent).toContain('Verrouillée');
+      expect(cards[0].querySelector('.puzzle-link')).toBeNull();
+      expect(cards[1].textContent).toContain('Non résolue');
+      expect(cards[1].querySelector('.puzzle-link')).not.toBeNull();
+    },
+  );
 });

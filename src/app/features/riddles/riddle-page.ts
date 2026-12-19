@@ -4,6 +4,7 @@ import {
   Component,
   computed,
   contentChild,
+  effect,
   inject,
   input,
   TemplateRef,
@@ -43,7 +44,9 @@ export class RiddlePage {
   protected readonly router = inject(Router);
   protected readonly unlockNotice = computed(() => {
     const id = this.riddleId();
-    if (this.preview || !isAdultRegularRiddle(id)) return '';
+    if (!isAdultRegularRiddle(id)) return '';
+    const manualMode = this.game.manualUnlock?.();
+    if (this.preview && !manualMode) return '';
 
     const ready = this.game.ready?.();
     if (ready !== true) return '';
@@ -53,10 +56,17 @@ export class RiddlePage {
     if (!riddle) return 'Cette énigme n’est pas encore disponible.';
 
     // Les anciens doublures de test et les intégrations sans réglage restent accessibles.
-    const manualMode = this.game.manualUnlock?.();
     if (manualMode === undefined) return '';
-    return this.release.isUnlocked(riddle, manualMode)
+    return this.release.isUnlocked(riddle, manualMode, this.preview)
       ? ''
       : 'Cette énigme est verrouillée pour le moment.';
   });
+
+  constructor() {
+    effect(() => {
+      if (this.unlockNotice() && this.game.manualUnlock?.()) {
+        void this.router.navigateByUrl(this.listPath, { replaceUrl: true });
+      }
+    });
+  }
 }

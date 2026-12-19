@@ -6,6 +6,52 @@ import { TeamProgress } from './team-progress';
 import { ZEBRA_ID } from './riddle-pages';
 
 describe('résumé de l’avancement de l’équipe', () => {
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ['Date', 'setInterval', 'clearInterval'] });
+    vi.setSystemTime(new Date('2026-12-31T23:59:58.500-05:00'));
+  });
+  afterEach(() => vi.useRealTimers());
+
+  it.each([false, true])(
+    'annonce la défaite à minuit sauf en cas de victoire (méta résolu = %s)',
+    (won) => {
+      const riddles = signal<
+        { id: string; solutions: { participantId: string; solvedAt: number }[] }[]
+      >([]);
+      TestBed.configureTestingModule({
+        providers: [
+          provideRouter([]),
+          {
+            provide: GameStore,
+            useValue: {
+              ready: signal(true),
+              error: signal(''),
+              mode: signal('team'),
+              teamMetaUnlocked: signal(true),
+              riddles,
+            },
+          },
+        ],
+      });
+      const fixture = TestBed.createComponent(TeamProgress);
+      const page = fixture.nativeElement as HTMLElement;
+      fixture.detectChanges();
+      expect(page.querySelector('[role="timer"]')?.textContent).toContain('00:00:02');
+      vi.advanceTimersByTime(1000);
+      fixture.detectChanges();
+      expect(page.querySelector('[role="timer"]')?.textContent).toContain('00:00:01');
+      if (won)
+        riddles.set([
+          { id: 'meta', solutions: [{ participantId: 'alice', solvedAt: Date.now() }] },
+        ]);
+      fixture.detectChanges();
+      vi.advanceTimersByTime(1000);
+      fixture.detectChanges();
+      expect(page.querySelector('[role="timer"]')).toBeNull();
+      expect(page.textContent?.includes('l’équipe a perdu')).toBe(!won);
+    },
+  );
+
   it('affiche les énigmes, les personnes et les heures sans afficher de réponse', async () => {
     const mode = signal<'team' | 'individual'>('team');
     const metaUnlocked = signal(false);

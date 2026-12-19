@@ -8,7 +8,11 @@
       @let page = riddle ? pageFor(riddle.id) : undefined;
       @let title = page?.title ?? riddle?.title ?? 'Énigme ' + (number + 1);
       @let unlocked = riddle ? isUnlocked(riddle) : false;
-      <li class="riddle" [class.solved]="riddle?.infoUnlocked" [class.locked]="riddle && !unlocked">
+      <li
+        class="riddle"
+        [class.solved]="unlocked && riddle?.infoUnlocked"
+        [class.locked]="riddle && !unlocked"
+      >
         <h3>{{ title }}</h3>
         @if (riddle) {
           <p class="riddle-status">

@@ -59,7 +59,11 @@ describe('tableau de bord protégé et confirmations de remise à zéro', () => 
       removePlayer,
       setMode: vi.fn(async (value: GameMode) => mode.set(value)),
       setManualUnlock: vi.fn(async (value: boolean) => manualUnlock.set(value)),
-      setRiddleUnlocked: vi.fn().mockResolvedValue(undefined),
+      setRiddleUnlocked: vi.fn(async (id: string, manualUnlocked: boolean) => {
+        riddles.update((items) =>
+          items.map((item) => (item.id === id ? { ...item, manualUnlocked } : item)),
+        );
+      }),
       setRiddleResolved: vi.fn().mockResolvedValue(undefined),
       error: signal(''),
       loading: signal(false),
@@ -277,16 +281,17 @@ describe('tableau de bord protégé et confirmations de remise à zéro', () => 
     await fixture.whenStable();
 
     expect(store.setManualUnlock).toHaveBeenCalledWith(true);
-    const unlockButton = [...page.querySelectorAll<HTMLButtonElement>('.riddle-actions button')].find(
-      (button) => button.textContent?.includes('Débloquer pour les joueurs'),
-    )!;
-    expect(page.querySelector('.riddle-card .badge')?.textContent).toContain(
-      'Bloquée manuellement',
-    );
+    const unlockButton = page.querySelector<HTMLButtonElement>('[role="switch"]')!;
+    expect(unlockButton.getAttribute('aria-checked')).toBe('false');
     unlockButton.click();
     await fixture.whenStable();
     expect(store.setRiddleUnlocked).toHaveBeenCalledWith('a', true);
     expect(page.textContent).toContain('est maintenant débloquée pour les joueurs');
+    expect(unlockButton.getAttribute('aria-checked')).toBe('true');
+    unlockButton.click();
+    await fixture.whenStable();
+    expect(store.setRiddleUnlocked).toHaveBeenLastCalledWith('a', false);
+    expect(unlockButton.getAttribute('aria-checked')).toBe('false');
   });
 
   it.each(['game', 'answers'])(

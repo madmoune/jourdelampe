@@ -40,6 +40,14 @@
 .riddle.solved {
   border-color: #81936c;
 }
+.riddle.locked {
+  background: #1c172b;
+  border-style: dashed;
+}
+.locked h3 {
+  color: #c9bad8;
+  text-decoration: line-through;
+}
 .meta-status {
   position: relative;
   border-color: #a28a61;
