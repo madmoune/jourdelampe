@@ -1,7 +1,62 @@
 @use '../ai-home/retro-window';
 
+.puzzle-world {
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  background: #100c23;
+}
+
+.puzzle-world::before {
+  content: '';
+  position: absolute;
+  inset: -15%;
+  z-index: -1;
+  background:
+    url('../../../../public/images/ai/stars.svg'),
+    radial-gradient(ellipse at 22% 30%, #49316199, transparent 48%),
+    radial-gradient(ellipse at 78% 70%, #18475e99, transparent 50%);
+}
+
 .puzzle-shell {
   max-width: 1120px;
+  background: #191124db;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .puzzle-world::before {
+    animation: star-drift 150s ease-in-out infinite alternate;
+  }
+
+  // Déplacer aussi les textes et les bordures, sans dépasser les marges.
+  .puzzle-shell {
+    animation: panel-drift 240s steps(5, end) infinite;
+  }
+}
+
+@keyframes star-drift {
+  from {
+    transform: translate(-10%, 8%);
+  }
+  to {
+    transform: translate(10%, -8%);
+  }
+}
+
+@keyframes panel-drift {
+  0%,
+  100% {
+    transform: translate(-5px, 0);
+  }
+  25% {
+    transform: translate(0, 5px);
+  }
+  50% {
+    transform: translate(5px, 0);
+  }
+  75% {
+    transform: translate(0, -5px);
+  }
 }
 
 .access-notice {
