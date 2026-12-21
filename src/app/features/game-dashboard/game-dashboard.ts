@@ -114,18 +114,6 @@ export class GameDashboard {
     });
   }
 
-  protected async changeUnlockMode(enabled: boolean): Promise<void> {
-    if (!this.store.game.ready() || this.store.game.manualUnlock?.() === enabled) return;
-    await this.perform(async () => {
-      await this.store.setManualUnlock(enabled);
-      this.message.set(
-        enabled
-          ? 'Blocage manuel activé. Débloque les énigmes une par une pour les joueurs.'
-          : 'Déblocage automatique activé. Les énigmes s’ouvrent toutes les deux heures.',
-      );
-    });
-  }
-
   protected isManualUnlockable(riddle: {
     readonly id: string;
     readonly configured: boolean;
@@ -138,7 +126,7 @@ export class GameDashboard {
     readonly title: string;
     readonly manualUnlocked?: boolean;
   }): Promise<void> {
-    if (this.busy() || !this.store.game.manualUnlock?.()) return;
+    if (this.busy()) return;
     const unlocked = riddle.manualUnlocked !== true;
     await this.perform(async () => {
       await this.store.setRiddleUnlocked(riddle.id, unlocked);

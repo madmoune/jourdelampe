@@ -32,21 +32,12 @@ describe('configuration privée des réponses et des grilles', () => {
   });
 });
 
-describe('réglages de déblocage du jeu', () => {
-  it('conserve le mode équipe et le déblocage automatique pour une partie existante', () => {
-    expect(parseGameSettings(null)).toEqual({ mode: 'team', manualUnlock: false });
-    expect(parseGameSettings({ mode: 'individual' })).toEqual({
+describe('réglages du jeu', () => {
+  it('conserve uniquement le mode de jeu et ignore l’ancien réglage horaire', () => {
+    expect(parseGameSettings(null)).toEqual({ mode: 'team' });
+    expect(parseGameSettings({ mode: 'individual', manualUnlock: false })).toEqual({
       mode: 'individual',
-      manualUnlock: false,
     });
-  });
-
-  it('parse le blocage manuel et refuse un réglage qui n’est pas booléen', () => {
-    expect(parseGameSettings({ mode: 'team', manualUnlock: true })).toEqual({
-      mode: 'team',
-      manualUnlock: true,
-    });
-    expect(() => parseGameSettings({ mode: 'team', manualUnlock: 'oui' })).toThrow();
   });
 
   it('conserve le statut de déblocage manuel de chaque énigme', () => {

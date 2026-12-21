@@ -35,11 +35,26 @@ describe('page dédiée aux énigmes', () => {
           useValue: {
             error: signal(''),
             ready: signal(true),
-            manualUnlock: signal(false),
+            catalog: signal([
+              {
+                id: ZEBRA_ID,
+                title: 'Zebra Pretzel',
+                prompt: '',
+                order: 0,
+                manualUnlocked: true,
+              },
+            ]),
             mode: signal('team'),
             round: signal(null),
             riddles: signal([
-              { id: ZEBRA_ID, title: 'Zebra Pretzel', prompt: '', order: 0, solutions: [] },
+              {
+                id: ZEBRA_ID,
+                title: 'Zebra Pretzel',
+                prompt: '',
+                order: 0,
+                manualUnlocked: true,
+                solutions: [],
+              },
             ]),
           },
         },
@@ -129,7 +144,11 @@ describe('page dédiée aux énigmes', () => {
     expect(letters(flavor)).not.toBe(letters(baseTitle));
     expect([...letters(flavor)].sort()).toEqual([...letters(baseTitle)].sort());
 
-    expect([...eighth.querySelectorAll('.phrase-list li')].map((row) => row.textContent)).toEqual([
+    const actorRows = [...eighth.querySelectorAll('.actor-row')];
+    expect(actorRows).toHaveLength(7);
+    expect(
+      actorRows.map((row) => row.querySelector('.scrambled-actor')?.textContent?.trim()),
+    ).toEqual([
       'MY RICE JAR',
       'CAN I DRAG YA',
       'MERMAN OF ANGER',
@@ -138,12 +157,38 @@ describe('page dédiée aux énigmes', () => {
       'BESTIAL JUROR',
       'A SEVERE NUKE',
     ]);
-    const titleGroups = [...eighth.querySelectorAll('.title-group')];
-    expect(titleGroups.map((group) => group.children.length)).toEqual([4, 4, 3, 5, 3, 3, 5]);
-    const firstTitles = titleGroups.map((group) => group.firstElementChild?.textContent ?? '');
-    expect(firstTitles).toEqual(
-      [...firstTitles].sort((left, right) => left.localeCompare(right, 'en')),
+    expect(actorRows.map((row) => row.querySelectorAll('.title-group li').length)).toEqual([
+      3, 3, 5, 5, 3, 4, 4,
+    ]);
+    expect(actorRows.every((row) => row.querySelector('.actor-field input'))).toBe(true);
+    expect(eighth.textContent).not.toContain("Nom de l’acteur");
+
+    const firstInput = actorRows[0]!.querySelector<HTMLInputElement>('.actor-field input')!;
+    firstInput.value = 'Jim Carrey';
+    firstInput.dispatchEvent(new Event('input', { bubbles: true }));
+    await harness.fixture.whenStable();
+    expect(actorRows[0]!.querySelector('.actor-mark')?.textContent?.trim()).toBe('✓');
+    expect(actorRows[0]!.querySelector('.actor-mark')?.getAttribute('aria-label')).toBe(
+      'Nom correct',
     );
-    expect(eighth.querySelector('.title-group strong')).toBeNull();
+
+    const actorAnswers = [
+      'Jim Carrey',
+      'Andy Garcia',
+      'Morgan Freeman',
+      'Leonardo DiCaprio',
+      'Mel Gibson',
+      'Julia Roberts',
+      'Keanu Reeves',
+    ];
+    actorAnswers.forEach((answer, index) => {
+      const input = actorRows[index]!.querySelector<HTMLInputElement>('.actor-field input')!;
+      input.value = answer;
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+    await harness.fixture.whenStable();
+    expect(eighth.querySelector('.extraction-feedback')?.textContent?.trim()).toBe(
+      'Il est temps d’extraire la réponse.',
+    );
   });
 });

@@ -81,33 +81,12 @@
       </p>
     </section>
     <section class="panel mode-section" aria-labelledby="unlock-title">
-      <h2 id="unlock-title">Déblocage des énigmes</h2>
+      <h2 id="unlock-title">Accès aux énigmes</h2>
       <p>
-        Choisis comment les huit énigmes régulières deviennent accessibles. Le méta reste toujours
-        verrouillé jusqu’à ce que toutes les énigmes régulières soient résolues.
+        L’accès est géré manuellement. Utilise l’interrupteur de chaque énigme pour la débloquer ou
+        la rebloquer pour les joueurs. Le méta reste verrouillé jusqu’à la résolution de toutes les
+        énigmes régulières.
       </p>
-      <div class="mode-options" role="group" aria-labelledby="unlock-title">
-        <button
-          type="button"
-          class="mode-option"
-          [attr.aria-pressed]="!store.game.manualUnlock()"
-          [disabled]="busy() || !store.game.ready() || !store.game.manualUnlock()"
-          (click)="changeUnlockMode(false)"
-        >
-          <strong>Déblocage automatique</strong>
-          <span>Une énigme s’ouvre toutes les deux heures, dans l’ordre du catalogue.</span>
-        </button>
-        <button
-          type="button"
-          class="mode-option"
-          [attr.aria-pressed]="store.game.manualUnlock()"
-          [disabled]="busy() || !store.game.ready() || store.game.manualUnlock()"
-          (click)="changeUnlockMode(true)"
-        >
-          <strong>Blocage manuel</strong>
-          <span>Active ou coupe l’accès à chaque énigme avec son interrupteur.</span>
-        </button>
-      </div>
     </section>
     <div class="summary" aria-live="polite">
       <div class="panel">
@@ -291,7 +270,7 @@
                 </p>
               }
               <div class="riddle-actions">
-                @if (store.game.manualUnlock() && isManualUnlockable(riddle)) {
+                @if (isManualUnlockable(riddle)) {
                   <button
                     type="button"
                     class="secondary access-switch"

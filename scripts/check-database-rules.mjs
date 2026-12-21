@@ -155,8 +155,14 @@ await request(
       prompt: 'Un énoncé.',
       order: 0,
       gridReady: true,
+      manualUnlocked: true,
     },
-    'game/catalog/second': { title: 'Deuxième énigme', prompt: '', order: 1 },
+    'game/catalog/second': {
+      title: 'Deuxième énigme',
+      prompt: '',
+      order: 1,
+      manualUnlocked: true,
+    },
     'riddleSecrets/first': {
       answer: 'Lampe',
       normalizedAnswer: 'LAMPE',
@@ -435,6 +441,7 @@ await request(
   'player',
 );
 await request('game/settings', 'PATCH', { manualUnlock: false }, 200, admin);
+await request('game/catalog/first/manualUnlocked', 'PUT', true, 200, admin);
 await request(
   'game/attempts/player/first/grid-without-public-flag',
   'PUT',
@@ -468,7 +475,7 @@ const wordsearchCode = '01'.repeat(55);
 await request(
   'game/catalog/fourchette',
   'PUT',
-  { title: 'La Fourchette', prompt: '', order: 3 },
+  { title: 'La Fourchette', prompt: '', order: 3, manualUnlocked: true },
   200,
   admin,
 );
@@ -539,7 +546,7 @@ assert.equal(
 await request(
   'game/catalog/preview',
   'PUT',
-  { title: 'Aperçu', prompt: '', order: 2, answerReady: false },
+  { title: 'Aperçu', prompt: '', order: 2, answerReady: false, manualUnlocked: true },
   200,
   admin,
 );

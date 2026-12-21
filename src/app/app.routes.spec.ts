@@ -7,7 +7,7 @@ import { AiPortalState } from './features/ai-home/ai-portal-state';
 import { GameStore } from './features/riddles/game-store';
 import { META_ID, RIDDLE_PAGES, ZEBRA_ID } from './features/riddles/riddle-pages';
 import { ParticipantStore } from './features/riddles/participant-store';
-import { RIDDLE_OPEN_EARLY, RIDDLE_PREVIEW } from './features/riddles/riddle-release';
+import { RIDDLE_PREVIEW } from './features/riddles/riddle-release';
 
 @Component({ template: '<p>{{ preview ? "Aperçu" : "Public" }}</p>' })
 class RouteProbe {
@@ -46,12 +46,12 @@ function probeRoutes(config: Routes): Routes {
 
 describe('ouverture publique et liens de prévisualisation', () => {
   beforeEach(() => {
-    vi.spyOn(Date, 'now').mockReturnValue(Date.parse('2026-12-31T16:59:59-05:00'));
     const catalog = Object.entries(RIDDLE_PAGES).map(([id, page]) => ({
       id,
       title: page.title,
       prompt: '',
       order: 0,
+      ...(id === META_ID ? {} : { manualUnlocked: true }),
     }));
     const riddles = catalog.map((riddle) => ({
       ...riddle,
@@ -69,7 +69,6 @@ describe('ouverture publique et liens de prévisualisation', () => {
             ready: signal(true),
             error: signal(''),
             catalog: signal(catalog),
-            manualUnlock: signal(false),
             riddles: signal(riddles),
             mode: signal('team'),
             round: signal({ id: 'one', resetAt: 0 }),
@@ -85,20 +84,10 @@ describe('ouverture publique et liens de prévisualisation', () => {
 
   afterEach(() => vi.restoreAllMocks());
 
-  it.each(puzzlePaths)(
-    'autorise %s avant la date quand l’accès anticipé est actif',
-    async (path) => {
-      TestBed.overrideProvider(RIDDLE_OPEN_EARLY, { useValue: true });
-      const harness = await RouterTestingHarness.create();
-      await harness.navigateByUrl(path, RouteProbe);
-      expect(TestBed.inject(Router).url).toBe(path);
-    },
-  );
-
-  it.each(puzzlePaths)('redirige le lien public %s avant l’ouverture', async (path) => {
+  it.each(puzzlePaths)('ouvre le lien public %s sans attendre une heure fixe', async (path) => {
     const harness = await RouterTestingHarness.create();
     await harness.navigateByUrl(path, RouteProbe);
-    expect(TestBed.inject(Router).url).toBe('/');
+    expect(TestBed.inject(Router).url).toBe(path);
   });
 
   it.each(['/avancement-equipe', '/apercu-ia/avancement-equipe'])(
@@ -110,16 +99,7 @@ describe('ouverture publique et liens de prévisualisation', () => {
     },
   );
 
-  it.each(puzzlePaths)('autorise %s dès 17 h à Montréal, soit 22 h UTC', async (path) => {
-    vi.mocked(Date.now).mockReturnValue(Date.parse('2026-12-31T22:00:00Z'));
-    const released = await RouterTestingHarness.create();
-    await released.navigateByUrl(path, RouteProbe);
-    expect(TestBed.inject(Router).url).toBe(path);
-  });
-
   it('redirige une énigme verrouillée vers la sélection', async () => {
-    vi.mocked(Date.now).mockReturnValue(Date.parse('2026-12-31T22:00:00Z'));
-    TestBed.overrideProvider(RIDDLE_OPEN_EARLY, { useValue: false });
     TestBed.overrideProvider(GameStore, {
       useValue: {
         ready: signal(true),
@@ -127,7 +107,6 @@ describe('ouverture publique et liens de prévisualisation', () => {
         catalog: signal([
           { id: ZEBRA_ID, title: 'Zebra', prompt: '', order: 0, manualUnlocked: false },
         ]),
-        manualUnlock: signal(true),
         riddles: signal([]),
         mode: signal('team'),
       },
@@ -145,7 +124,6 @@ describe('ouverture publique et liens de prévisualisation', () => {
         catalog: signal([
           { id: ZEBRA_ID, title: 'Zebra', prompt: '', order: 0, manualUnlocked: false },
         ]),
-        manualUnlock: signal(true),
         riddles: signal([]),
         mode: signal('team'),
       },
@@ -188,7 +166,7 @@ describe('ouverture publique et liens de prévisualisation', () => {
     expect(preview.preview).toBe(true);
     expect(TestBed.inject(Router).url).toBe('/apercu-ia/enigmes-juniors/le-cavalier-fou');
     await harness.navigateByUrl('/enigmes-juniors/la-fourchette', RouteProbe);
-    expect(TestBed.inject(Router).url).toBe('/');
+    expect(TestBed.inject(Router).url).toBe('/enigmes-juniors/le-cavalier-fou');
   });
 
   it.each(['crossword-demineur', 'zebra-pretzel'])(

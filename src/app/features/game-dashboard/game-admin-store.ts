@@ -196,19 +196,6 @@ export class GameAdminStore {
     await this.rest.update('game', patch, await this.session.token());
   }
 
-  async setManualUnlock(enabled: boolean): Promise<void> {
-    if (typeof enabled !== 'boolean') throw new Error('Réglage de déblocage invalide.');
-    try {
-      await this.rest.update(
-        'game/settings',
-        { mode: this.game.mode(), manualUnlock: enabled },
-        await this.session.token(),
-      );
-    } catch {
-      throw new Error('Le mode de déblocage n’a pas pu être enregistré. Réessaie dans un instant.');
-    }
-  }
-
   async setRiddleUnlocked(riddleId: string, unlocked: boolean): Promise<void> {
     if (
       !gameId(riddleId) ||

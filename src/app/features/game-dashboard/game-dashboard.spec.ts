@@ -14,7 +14,6 @@ describe('tableau de bord protégé et confirmations de remise à zéro', () => 
     const reset = vi.fn().mockResolvedValue(undefined);
     const removePlayer = vi.fn().mockResolvedValue(undefined);
     const mode = signal<GameMode>('team');
-    const manualUnlock = signal(false);
     const participants = signal<readonly Participant[]>([
       { id: 'alice', name: 'Alice Roy', updatedAt: 1 },
       { id: 'bob', name: 'Bob Tremblay', updatedAt: 1 },
@@ -58,7 +57,6 @@ describe('tableau de bord protégé et confirmations de remise à zéro', () => 
       reset,
       removePlayer,
       setMode: vi.fn(async (value: GameMode) => mode.set(value)),
-      setManualUnlock: vi.fn(async (value: boolean) => manualUnlock.set(value)),
       setRiddleUnlocked: vi.fn(async (id: string, manualUnlocked: boolean) => {
         riddles.update((items) =>
           items.map((item) => (item.id === id ? { ...item, manualUnlocked } : item)),
@@ -79,7 +77,6 @@ describe('tableau de bord protégé et confirmations de remise à zéro', () => 
       game: {
         ready: signal(true),
         mode,
-        manualUnlock,
         error: signal(''),
         solvedCount: signal(1),
         riddleCount: computed(() => riddles().length),
@@ -270,17 +267,10 @@ describe('tableau de bord protégé et confirmations de remise à zéro', () => 
     expect(reset).not.toHaveBeenCalled();
   });
 
-  it('permet de débloquer une énigme une par une en mode manuel', async () => {
+  it('permet de débloquer ou rebloquer une énigme directement', async () => {
     const { fixture, page, store, riddles } = await setup(true);
     riddles.update((current) => current.map((riddle) => ({ ...riddle, solutions: [] })));
     await fixture.whenStable();
-    const manualModeButton = [...page.querySelectorAll<HTMLButtonElement>('.mode-option')].find(
-      (button) => button.textContent?.includes('Blocage manuel'),
-    )!;
-    manualModeButton.click();
-    await fixture.whenStable();
-
-    expect(store.setManualUnlock).toHaveBeenCalledWith(true);
     const unlockButton = page.querySelector<HTMLButtonElement>('[role="switch"]')!;
     expect(unlockButton.getAttribute('aria-checked')).toBe('false');
     unlockButton.click();

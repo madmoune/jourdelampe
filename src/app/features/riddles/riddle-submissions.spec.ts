@@ -21,6 +21,7 @@ describe('validation et historique des réponses', () => {
         title: 'La lampe',
         prompt: '',
         order: 0,
+        manualUnlocked: true,
         gridReady: true,
         answerReady: false,
         solutions: [],
@@ -109,6 +110,7 @@ describe('validation et historique des réponses', () => {
         title: 'La lampe',
         prompt: '',
         order: 0,
+        manualUnlocked: true,
         gridReady: false,
         answerReady: false,
         solutions: [],
@@ -195,6 +197,7 @@ describe('validation et historique des réponses', () => {
         title: 'La lampe',
         prompt: '',
         order: 0,
+        manualUnlocked: true,
         solutions: [
           {
             participantId: 'bob',

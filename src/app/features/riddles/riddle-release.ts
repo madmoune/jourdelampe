@@ -1,8 +1,7 @@
-import { computed, DestroyRef, inject, Injectable, InjectionToken, signal } from '@angular/core';
+import { inject, Injectable, InjectionToken } from '@angular/core';
 import { toObservable } from '@angular/core/rxjs-interop';
 import { CanMatchFn, Router } from '@angular/router';
 import { combineLatest, filter, map, take } from 'rxjs';
-import { EVENT } from '../../core/config/event.config';
 import { GameRiddle } from './game.model';
 import { GameStore } from './game-store';
 import { injectMetaUnlocked } from './player-progress';
@@ -19,45 +18,14 @@ export const META_PREVIEW_UNLOCKED = new InjectionToken<boolean>('META_PREVIEW_U
   factory: () => false,
 });
 
-export const RIDDLE_OPEN_EARLY = new InjectionToken<boolean>('RIDDLE_OPEN_EARLY', {
-  providedIn: 'root',
-  factory: () => EVENT.riddlesOpenEarly,
-});
-
-export const RIDDLE_UNLOCK_INTERVAL_MS = 2 * 60 * 60 * 1000;
-
-/** L’heure d’ouverture est fixée à Montréal, quel que soit le fuseau du navigateur. */
 @Injectable({ providedIn: 'root' })
 export class RiddleRelease {
-  private readonly openEarly = inject(RIDDLE_OPEN_EARLY);
-  private readonly now = signal(Date.now());
-  readonly released = computed(
-    () => this.openEarly || this.now() >= Date.parse(EVENT.riddlesOpenAt),
-  );
-
-  /**
-   * Les énigmes régulières s’ouvrent dans l’ordre du catalogue, à deux heures
-   * d’intervalle, sauf si la partie est passée en mode de blocage manuel.
-   */
   isUnlocked(
-    riddle: Pick<GameRiddle, 'order' | 'manualUnlocked'>,
-    manualMode: boolean,
-    preview = false,
+    riddle: Pick<GameRiddle, 'manualUnlocked'>,
   ): boolean {
-    if (manualMode) return riddle.manualUnlocked === true;
-    if (preview || this.openEarly) return true;
-    return this.now() >= Date.parse(EVENT.riddlesOpenAt) + riddle.order * RIDDLE_UNLOCK_INTERVAL_MS;
-  }
-
-  constructor() {
-    if (this.openEarly) return;
-    const timer = setInterval(() => this.now.set(Date.now()), 1000);
-    inject(DestroyRef).onDestroy(() => clearInterval(timer));
+    return riddle.manualUnlocked === true;
   }
 }
-
-export const requireRiddleRelease: CanMatchFn = () =>
-  inject(RiddleRelease).released() || inject(Router).createUrlTree(['/']);
 
 export const requireRiddleAccess: CanMatchFn = (route) => {
   const preview = inject(RIDDLE_PREVIEW);
@@ -72,10 +40,9 @@ export const requireRiddleAccess: CanMatchFn = (route) => {
   const canAccess = () => {
     if (!game.ready()) return false;
     if (id === META_ID) return metaUnlocked?.() ?? false;
-    const manualMode = game.manualUnlock();
-    if (preview && !manualMode) return true;
     const riddle = game.catalog().find((entry) => entry.id === id);
-    return !!riddle && release.isUnlocked(riddle, manualMode, preview);
+    if (!riddle && preview) return true;
+    return !!riddle && release.isUnlocked(riddle);
   };
   const redirect = () =>
     router.createUrlTree([preview ? RIDDLE_PREVIEW_PATH + RIDDLE_LIST_PATH : RIDDLE_LIST_PATH]);

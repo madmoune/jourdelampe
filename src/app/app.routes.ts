@@ -23,7 +23,6 @@ import {
 } from './features/riddles/riddle-pages';
 import {
   requireRiddleAccess,
-  requireRiddleRelease,
   RIDDLE_PREVIEW,
 } from './features/riddles/riddle-release';
 
@@ -142,11 +141,7 @@ export const routes: Routes = [
       },
     ],
   },
-  ...riddleRoutes.map((route) =>
-    route.redirectTo === undefined
-      ? { ...route, canMatch: [requireRiddleRelease, ...(route.canMatch ?? [])] }
-      : route,
-  ),
+  ...riddleRoutes,
   teamProgressRoute,
   {
     path: 'gestion-enigmes',

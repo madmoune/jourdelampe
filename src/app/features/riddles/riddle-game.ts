@@ -26,30 +26,35 @@ const PREVIEW_RIDDLES = [
     prompt:
       'Sept enclos à remplir. Aperçu des grilles; la réponse finale n’est pas encore configurée.',
     order: 3,
+    manualUnlocked: true,
   },
   {
     id: SUDOKU_ID,
     title: RIDDLE_PAGES[SUDOKU_ID].title,
     prompt: 'Un sudoku et neuf poses à déchiffrer. Aperçu du dossier.',
     order: 4,
+    manualUnlocked: true,
   },
   {
     id: MANCHETTES_ID,
     title: RIDDLE_PAGES[MANCHETTES_ID].title,
     prompt: 'Des mots croisés et un terrain miné. Aperçu du dossier.',
     order: 5,
+    manualUnlocked: true,
   },
   {
     id: ARCADE_ID,
     title: RIDDLE_PAGES[ARCADE_ID].title,
     prompt: 'Quatre jeux, quatre objectifs. Aperçu du dossier.',
     order: 6,
+    manualUnlocked: true,
   },
   {
     id: SENS_DESSUS_DESSOUS_ID,
     title: RIDDLE_PAGES[SENS_DESSUS_DESSOUS_ID].title,
     prompt: '',
     order: 7,
+    manualUnlocked: true,
   },
 ];
 
@@ -95,11 +100,8 @@ export class RiddleGame {
   );
 
   protected isUnlocked(riddle: {
-    readonly order: number;
     readonly manualUnlocked?: boolean;
   }): boolean {
-    const manualMode = this.game.manualUnlock?.();
-    if (manualMode === undefined) return true;
-    return this.release.isUnlocked(riddle, manualMode, this.preview);
+    return this.release.isUnlocked(riddle);
   }
 }

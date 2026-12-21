@@ -88,15 +88,6 @@ describe('gestion du jeu et suivi des joueurs', () => {
     );
   });
 
-  it('active le blocage manuel en conservant le mode courant', async () => {
-    await store.setManualUnlock(true);
-    expect(update).toHaveBeenCalledExactlyOnceWith(
-      'game/settings',
-      { mode: 'team', manualUnlock: true },
-      'admin-token',
-    );
-  });
-
   it('débloque une énigme régulière avec la session de gestion', async () => {
     await store.setRiddleUnlocked('first', true);
     expect(update).toHaveBeenCalledExactlyOnceWith(

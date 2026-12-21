@@ -45,26 +45,22 @@ export class RiddlePage {
   protected readonly unlockNotice = computed(() => {
     const id = this.riddleId();
     if (!isAdultRegularRiddle(id)) return '';
-    const manualMode = this.game.manualUnlock?.();
-    if (this.preview && !manualMode) return '';
 
     const ready = this.game.ready?.();
     if (ready !== true) return '';
     const catalog = this.game.catalog?.();
     if (!catalog) return '';
     const riddle = catalog.find((entry) => entry.id === id);
-    if (!riddle) return 'Cette énigme n’est pas encore disponible.';
+    if (!riddle) return this.preview ? '' : 'Cette énigme n’est pas encore disponible.';
 
-    // Les anciens doublures de test et les intégrations sans réglage restent accessibles.
-    if (manualMode === undefined) return '';
-    return this.release.isUnlocked(riddle, manualMode, this.preview)
+    return this.release.isUnlocked(riddle)
       ? ''
       : 'Cette énigme est verrouillée pour le moment.';
   });
 
   constructor() {
     effect(() => {
-      if (this.unlockNotice() && this.game.manualUnlock?.()) {
+      if (this.unlockNotice()) {
         void this.router.navigateByUrl(this.listPath, { replaceUrl: true });
       }
     });

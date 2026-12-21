@@ -27,19 +27,14 @@ export type GameMode = 'individual' | 'team';
 
 export interface GameSettings {
   readonly mode: GameMode;
-  readonly manualUnlock: boolean;
 }
 
 export function parseGameSettings(value: unknown): GameSettings {
-  // Les parties existantes conservent leur progression commune et le déblocage automatique.
-  if (value === null) return { mode: 'team', manualUnlock: false };
+  if (value === null) return { mode: 'team' };
   const settings = record(value);
   const mode = settings['mode'];
-  const manualUnlock = settings['manualUnlock'];
   if (mode !== 'individual' && mode !== 'team') throw new Error('Mode de jeu invalide.');
-  if (manualUnlock !== undefined && typeof manualUnlock !== 'boolean')
-    throw new Error('Réglage de déblocage invalide.');
-  return { mode, manualUnlock: manualUnlock === true };
+  return { mode };
 }
 
 export function parseGameMode(value: unknown): GameMode {

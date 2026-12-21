@@ -25,13 +25,11 @@ export class GameStore {
   private readonly roundState = signal<GameRound | null>(null);
   private readonly solutionsState = signal<GameSolutions>({});
   private readonly modeState = signal<GameMode>('team');
-  private readonly manualUnlockState = signal(false);
   private readonly readyState = signal(false);
   private readonly errorState = signal('');
   readonly catalog = this.catalogState.asReadonly();
   readonly round = this.roundState.asReadonly();
   readonly mode = this.modeState.asReadonly();
-  readonly manualUnlock = this.manualUnlockState.asReadonly();
   readonly ready = this.readyState.asReadonly();
   readonly error = this.errorState.asReadonly();
   private readonly liveSolutions = computed<ReadonlyMap<string, readonly RiddleSolution[]>>(() => {
@@ -117,7 +115,6 @@ export class GameStore {
             this.roundState.set(parsedRound);
             this.solutionsState.set(parsedSolutions);
             this.modeState.set(parsedSettings.mode);
-            this.manualUnlockState.set(parsedSettings.manualUnlock);
             this.readyState.set(true);
             this.errorState.set('');
           } catch {

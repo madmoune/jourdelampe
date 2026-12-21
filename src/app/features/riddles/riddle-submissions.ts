@@ -43,12 +43,7 @@ export class RiddleSubmissions {
     const round = this.game.round();
     if (!this.game.ready() || !riddle || !round)
       throw new Error('Cette énigme est indisponible pour le moment.');
-    const manualMode = this.game.manualUnlock?.();
-    if (
-      manualMode !== undefined &&
-      isAdultRegularRiddle(riddleId) &&
-      !this.release.isUnlocked(riddle, manualMode, this.preview)
-    )
+    if (isAdultRegularRiddle(riddleId) && !this.release.isUnlocked(riddle))
       throw new Error('Cette énigme est verrouillée pour le moment.');
     if (!this.preview && riddleId === META_ID && !this.progress.metaUnlocked()) {
       throw new Error('Le méta reste verrouillé jusqu’à la résolution de toutes les énigmes.');

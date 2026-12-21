@@ -98,19 +98,17 @@ sans confirmation supplémentaire ni suppression des réussites. Seul le compte
 `gameAdmin` peut modifier `game/settings/mode`. Le mode reste conservé lors d’une
 réinitialisation. Sans réglage enregistré, les parties existantes restent en équipe.
 
-La gestion propose aussi le **Déblocage automatique** et le **Blocage manuel**.
-En automatique, les énigmes régulières s’ouvrent dans l’ordre du catalogue, à
-deux heures d’intervalle à partir de `EVENT.riddlesOpenAt`. En blocage manuel,
-seul le bouton « Débloquer pour les joueurs » de chaque énigme régulière l’ouvre;
-le bouton du méta n’existe pas. Une remise à zéro referme les déblocages manuels,
-mais conserve le mode choisi. Le méta reste calculé à partir des résolutions et
-s’ouvre uniquement lorsque toutes les énigmes régulières sont résolues.
+La gestion contrôle directement l’accès de chaque énigme régulière avec son
+interrupteur « Débloquée / Bloquée ». Il n’y a plus d’ouverture automatique liée
+à l’heure ni de mode global à activer. Le bouton du méta n’existe pas : il reste
+calculé à partir des résolutions et s’ouvre uniquement lorsque toutes les énigmes
+régulières sont résolues. Une remise à zéro referme les déblocages manuels.
 
 ## Réponses et résolutions
 
 ```text
 game/
-  settings/{mode: "individual" | "team", manualUnlock?: boolean}
+  settings/{mode: "individual" | "team"}
   round/{id, resetAt}
   catalog/<riddleId>/{title, prompt, order, answerReady?, gridReady?, manualUnlocked?}
   solves/<riddleId>/<participantId>/

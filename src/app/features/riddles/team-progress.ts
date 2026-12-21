@@ -144,7 +144,7 @@ export class TeamProgress extends QuoteRotation {
   protected isLocked(entry: TeamProgressEntry): boolean {
     if (entry.meta) return !this.game.teamMetaUnlocked();
     if (!entry.riddle) return false;
-    return !this.release.isUnlocked(entry.riddle, this.game.manualUnlock(), this.preview);
+    return !this.release.isUnlocked(entry.riddle);
   }
 
   protected isSolved(entry: TeamProgressEntry): boolean {

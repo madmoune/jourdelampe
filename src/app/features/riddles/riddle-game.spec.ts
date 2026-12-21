@@ -15,7 +15,7 @@ import {
   RIDDLE_COUNT,
   ZEBRA_ID,
 } from './riddle-pages';
-import { META_PREVIEW_UNLOCKED, RIDDLE_OPEN_EARLY, RIDDLE_PREVIEW } from './riddle-release';
+import { META_PREVIEW_UNLOCKED, RIDDLE_PREVIEW } from './riddle-release';
 
 describe('liens du catalogue des énigmes', () => {
   it.each([
@@ -28,11 +28,33 @@ describe('liens du catalogue des énigmes', () => {
         title: 'Zebra Pretzel',
         prompt: 'Description à masquer',
         order: 0,
+        manualUnlocked: true,
         solutions: [],
       },
-      { id: FOURCHETTE_ID, title: 'La Fourchette', prompt: '', order: 1, solutions: [] },
-      { id: MATCHMAKER_ID, title: 'Le début de la fin', prompt: '', order: 2, solutions: [] },
-      { id: PIGPEN_ID, title: 'La porcherie', prompt: '', order: 3, solutions: [] },
+      {
+        id: FOURCHETTE_ID,
+        title: 'La Fourchette',
+        prompt: '',
+        order: 1,
+        manualUnlocked: true,
+        solutions: [],
+      },
+      {
+        id: MATCHMAKER_ID,
+        title: 'Le début de la fin',
+        prompt: '',
+        order: 2,
+        manualUnlocked: true,
+        solutions: [],
+      },
+      {
+        id: PIGPEN_ID,
+        title: 'La porcherie',
+        prompt: '',
+        order: 3,
+        manualUnlocked: true,
+        solutions: [],
+      },
     ];
     await TestBed.configureTestingModule({
       imports: [RiddleGame],
@@ -147,6 +169,7 @@ describe('liens du catalogue des énigmes', () => {
       title: 'Zebra Pretzel',
       prompt: '',
       order: 0,
+      manualUnlocked: true,
       solutions: [
         {
           participantId: 'bob',
@@ -259,7 +282,6 @@ describe('liens du catalogue des énigmes', () => {
         ],
       });
       TestBed.overrideProvider(RIDDLE_PREVIEW, { useValue: preview });
-      TestBed.overrideProvider(RIDDLE_OPEN_EARLY, { useValue: true });
       const fixture = TestBed.createComponent(RiddleGame);
       await fixture.whenStable();
       const cards = fixture.nativeElement.querySelectorAll('.riddle:not(.meta-status)');

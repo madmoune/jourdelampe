@@ -18,24 +18,17 @@ La casse du nom dans les métadonnées, le titre de l’onglet et les logos text
 sert d’indice. Les lettres des ampoules restent dessinées en majuscules.
 Le bouton de rediffusion reste disponible uniquement dans le portail déjà révélé.
 
-Avec `EVENT.riddlesOpenEarly`, les énigmes sont temporairement accessibles sans
-attendre la date. Quand ce réglage est désactivé, le lien vers `/enigmes`,
-l’appel à résoudre les énigmes et leurs annonces sont masqués avant
-`EVENT.riddlesOpenAt`, soit le 31 décembre 2026 à 17 h à Montréal. Le service
-`RiddleRelease` actualise leur visibilité chaque seconde. Avant cette heure, le
-catalogue et le profil ne sont pas chargés par l’accueil. Les répliques de l’AI
-et les commentaires télé concernés utilisent leurs variantes sans annonce du jeu.
-Une fenêtre d’attente annonce toutefois une chance de sauver le party le
-31 décembre au soir, dès 17 h, avec une échéance à minuit. Elle apparaît seulement
-dans le portail révélé et disparaît quand le lien vers les énigmes s’affiche,
-sans rechargement.
+Le lien vers `/enigmes` apparaît dès que le portail est révélé. Les énigmes
+elles-mêmes sont ensuite ouvertes ou bloquées individuellement par la gestion;
+aucune date ni minuterie ne débloque automatiquement un dossier. Le méta reste
+réservé à la résolution de toutes les énigmes régulières.
 
 `/apercu-ia` utilise le même `AiHome` en mode `RIDDLE_PREVIEW` : accès direct au
 portail complet, sans attendre ni manipuler les ampoules. Le fournisseur de ce
 mode et l’état du portail sont limités à cette route et à ses jeux enfants,
 dont `/apercu-ia/enigmes/zebra-pretzel`. Les liens des jeux et de retour conservent le
 mode aperçu. L’aperçu n’est pas lié depuis le site public; il partage les vrais
-profils, énigmes et résultats. La route publique Zebra attend aussi l’ouverture.
+profils, énigmes et résultats.
 
 `ai-content.ts` contient les textes du personnage et les références culturelles.
 Les commentaires signés **AI** sont originaux. `ai-tv-quotes.ts` contient les

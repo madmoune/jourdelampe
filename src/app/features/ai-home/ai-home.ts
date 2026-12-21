@@ -26,7 +26,7 @@ import { ParticipantStore } from '../riddles/participant-store';
 import { PlayerProgress } from '../riddles/player-progress';
 import { RIDDLE_LIST_PATH } from '../riddles/riddle-pages';
 import { AiPortalState } from './ai-portal-state';
-import { RIDDLE_PREVIEW, RIDDLE_PREVIEW_PATH, RiddleRelease } from '../riddles/riddle-release';
+import { RIDDLE_PREVIEW, RIDDLE_PREVIEW_PATH } from '../riddles/riddle-release';
 
 type TakeoverStage = 'original' | 'intrusion' | 'complete';
 
@@ -40,7 +40,6 @@ type TakeoverStage = 'original' | 'intrusion' | 'complete';
 })
 export class AiHome {
   private readonly preview = inject(RIDDLE_PREVIEW);
-  private readonly release = inject(RiddleRelease);
   private readonly portal = inject(AiPortalState);
   private readonly quoteRotation = inject(AiQuoteRotation);
   private readonly titleLights = inject(TitleLights);
@@ -56,7 +55,7 @@ export class AiHome {
   protected readonly stage = signal<TakeoverStage>(
     this.preview || this.portal.revealed() ? 'complete' : 'original',
   );
-  protected readonly riddlesVisible = computed(() => this.preview || this.release.released());
+  protected readonly riddlesVisible = computed(() => true);
   protected readonly finale = computed(
     () => this.riddlesVisible() && this.injector.get(PlayerProgress).finaleUnlocked(),
   );

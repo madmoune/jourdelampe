@@ -8,7 +8,6 @@ import { GameStore } from '../../riddles/game-store';
 import { ParticipantStore } from '../../riddles/participant-store';
 import { RiddleAttempts } from '../../riddles/riddle-attempts';
 import { FOURCHETTE_ID, JUNIOR_META_ID, META_ID } from '../../riddles/riddle-pages';
-import { RIDDLE_OPEN_EARLY } from '../../riddles/riddle-release';
 import { RiddleSubmissions } from '../../riddles/riddle-submissions';
 import { JUNIOR_RIDDLE_IDS } from '../junior-riddle-pages';
 import { MetaPage } from './meta-page';
@@ -36,7 +35,6 @@ describe('méta du parcours junior', () => {
     TestBed.configureTestingModule({
       providers: [
         provideRouter(routes),
-        { provide: RIDDLE_OPEN_EARLY, useValue: true },
         { provide: RiddleAttempts, useValue: { attempts: signal([]) } },
         { provide: RiddleSubmissions, useValue: { submit } },
         {

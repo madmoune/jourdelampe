@@ -11,7 +11,7 @@ import { ParticipantStore } from '../riddles/participant-store';
 import { Participant } from '../riddles/participant';
 import { GameStore } from '../riddles/game-store';
 import { RiddleSubmissions } from '../riddles/riddle-submissions';
-import { RIDDLE_OPEN_EARLY, RIDDLE_PREVIEW } from '../riddles/riddle-release';
+import { RIDDLE_PREVIEW } from '../riddles/riddle-release';
 import { AiQuoteRotation } from './ai-quote-rotation';
 import { AiPortalState } from './ai-portal-state';
 
@@ -295,9 +295,7 @@ describe('prise de contrôle de l’AI', () => {
     );
   });
 
-  it('affiche un seul lien avant la date quand l’accès anticipé est actif', () => {
-    TestBed.overrideProvider(RIDDLE_OPEN_EARLY, { useValue: true });
-    vi.setSystemTime(new Date('2026-12-31T16:59:00-05:00'));
+  it('affiche les énigmes dès que le portail est révélé, sans date d’ouverture', () => {
     createPage();
     expect(page.querySelector('a[href="/enigmes"]')).toBeNull();
     revealAi();
@@ -319,53 +317,7 @@ describe('prise de contrôle de l’AI', () => {
     expect(page.querySelector('.ai-world')?.classList.contains('motion-paused')).toBe(true);
   });
 
-  it('cache les énigmes, le profil, les résultats et leurs annonces avant le 31 décembre à 17 h', () => {
-    vi.setSystemTime(new Date('2026-12-31T16:59:00-05:00'));
-    TestBed.overrideProvider(GameStore, {
-      useFactory: () => {
-        throw new Error('Le catalogue ne doit pas être chargé avant l’ouverture.');
-      },
-    });
-    createPage();
-    revealAi();
-    expect(page.querySelector('#ai-title')).not.toBeNull();
-    const reprieve = page.querySelector('#party-reprieve');
-    expect(reprieve?.textContent).toContain('Votre party n’est pas encore perdu.');
-    expect(reprieve?.textContent).toContain('Le 31 décembre au soir');
-    expect(reprieve?.textContent).toContain('une chance de le sauver');
-    expect(reprieve?.textContent).toContain('dès 17 h');
-    expect(page.querySelector('#enigmes')).toBeNull();
-    expect(page.querySelector('#resultats')).toBeNull();
-    expect(page.querySelector('app-riddle-access')).toBeNull();
-    expect(page.querySelector('a[href="/enigmes"]')).toBeNull();
-    const rotation = fixture.debugElement.injector.get(AiQuoteRotation);
-    for (let index = 0; index < 10; index++) {
-      expect(page.textContent).not.toMatch(
-        /énigm|résou|résol|bonnes réponses|meilleures réponses|examen|du devoir|les devoirs/i,
-      );
-      page.querySelector<HTMLButtonElement>('.provoke-button')!.click();
-      rotation.advance();
-      fixture.detectChanges();
-    }
-  });
-
-  it('affiche automatiquement le lien à 17 h à Montréal sans recharger la page', () => {
-    vi.setSystemTime(new Date('2026-12-31T16:59:59-05:00'));
-    reducedMotion = true;
-    createPage();
-    solveLights();
-    expect(page.querySelector('#party-reprieve')).not.toBeNull();
-    expect(page.querySelector('#enigmes')).toBeNull();
-    expect(page.querySelector('#resultats')).toBeNull();
-    vi.advanceTimersByTime(1000);
-    fixture.detectChanges();
-    expect(page.querySelector('#party-reprieve')).toBeNull();
-    expect(page.querySelector('#enigmes')).not.toBeNull();
-    expect(page.querySelector('a[href="/enigmes"]')).not.toBeNull();
-    expect(page.querySelector('.ai-demand')?.textContent).toContain('Résolvez mes énigmes');
-  });
-
-  it('ouvre directement la prévisualisation avec les énigmes avant la date et permet la rediffusion', () => {
+  it('ouvre directement la prévisualisation avec les énigmes et permet la rediffusion', () => {
     vi.setSystemTime(new Date('2026-10-28T12:00:00-04:00'));
     TestBed.overrideProvider(RIDDLE_PREVIEW, { useValue: true });
     createPage();

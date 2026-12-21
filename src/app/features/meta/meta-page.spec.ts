@@ -8,7 +8,7 @@ import { RiddleHub } from '../riddles/riddle-hub';
 import { ParticipantStore } from '../riddles/participant-store';
 import { RiddleAttempts } from '../riddles/riddle-attempts';
 import { RIDDLE_COUNT } from '../riddles/riddle-pages';
-import { META_PREVIEW_UNLOCKED, RIDDLE_OPEN_EARLY } from '../riddles/riddle-release';
+import { META_PREVIEW_UNLOCKED } from '../riddles/riddle-release';
 import { RiddleSubmissions } from '../riddles/riddle-submissions';
 import { MetaPage } from './meta-page';
 
@@ -24,7 +24,6 @@ describe('page du méta', () => {
     TestBed.configureTestingModule({
       providers: [
         provideRouter(routes),
-        { provide: RIDDLE_OPEN_EARLY, useValue: true },
         { provide: META_PREVIEW_UNLOCKED, useValue: true },
         { provide: RiddleAttempts, useValue: { attempts: signal([]) } },
         { provide: RiddleSubmissions, useValue: { submit: vi.fn() } },

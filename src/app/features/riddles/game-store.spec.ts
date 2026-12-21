@@ -135,14 +135,6 @@ describe('progression du puzzle hunt selon le mode', () => {
     expect(progress.riddles()[1].infoUnlocked).toBe(true);
   });
 
-  it('sépare le mode de blocage manuel du déverrouillage du méta', () => {
-    settings.next({ mode: 'team', manualUnlock: true });
-    expect(store.manualUnlock()).toBe(true);
-    setProgress({ a: { alice: solve('a', 'alice') }, b: { bob: solve('b', 'bob') } });
-    expect(store.teamMetaUnlocked()).toBe(true);
-    expect(progress.metaUnlocked()).toBe(true);
-  });
-
   it('applique les états manuels résolus et non résolus sans supprimer les données reçues', () => {
     catalog.next({
       a: { title: 'A', prompt: '', order: 0, manualResolved: true },
