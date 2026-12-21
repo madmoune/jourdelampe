@@ -1,20 +1,63 @@
 <app-riddle-page [riddleId]="riddleId" flavorText="Sens sous des dessus !">
   <ng-template>
     <div class="riddle-content">
-      <ul class="phrase-list" aria-label="Phrases" role="list">
-        @for (phrase of phrases; track phrase) {
-          <li lang="en">{{ phrase }}</li>
-        }
-      </ul>
-      <div class="title-grid" aria-label="Grille de titres" role="group">
-        @for (group of titleGroups; track group[0]) {
-          <ul class="title-group" lang="en" role="list">
-            @for (title of group; track title) {
-              <li>{{ title }}</li>
-            }
-          </ul>
+      <div class="actor-list" aria-label="Acteurs et films" role="list">
+        @for (row of actorRows; track row.scrambled; let index = $index) {
+          @let correct = correctActors()[index];
+          <article
+            class="actor-row"
+            [class.correct]="correct"
+            role="listitem"
+            [attr.aria-labelledby]="'actor-clue-' + index"
+          >
+            <div class="actor-clue">
+              <p class="scrambled-actor" [id]="'actor-clue-' + index" lang="en">
+                {{ row.scrambled }}
+              </p>
+              <label
+                class="actor-field"
+                [for]="'actor-answer-' + index"
+                [attr.aria-label]="'Réponse pour ' + row.scrambled"
+              >
+                <span class="actor-entry">
+                  <input
+                    [id]="'actor-answer-' + index"
+                    [name]="'actor-answer-' + index"
+                    type="text"
+                    autocomplete="off"
+                    autocorrect="off"
+                    autocapitalize="words"
+                    spellcheck="false"
+                    [attr.aria-label]="'Réponse pour ' + row.scrambled"
+                    [value]="actorDrafts()[index]"
+                    (input)="updateActor(index, $any($event.target).value)"
+                  />
+                  @if (correct) {
+                    <span class="actor-mark" role="img" aria-label="Nom correct">✓</span>
+                  }
+                </span>
+              </label>
+            </div>
+            <div class="films">
+              <ul
+                class="title-group"
+                lang="en"
+                role="list"
+                [attr.aria-label]="'Titres de films pour ' + row.scrambled"
+              >
+                @for (film of row.films; track film) {
+                  <li>{{ film }}</li>
+                }
+              </ul>
+            </div>
+          </article>
         }
       </div>
+      @if (allActorsCorrect()) {
+        <p class="extraction-feedback" role="status" aria-live="polite">
+          Il est temps d’extraire la réponse.
+        </p>
+      }
     </div>
   </ng-template>
 </app-riddle-page>
