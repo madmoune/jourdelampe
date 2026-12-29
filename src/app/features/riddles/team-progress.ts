@@ -13,13 +13,26 @@ import { RouterLink } from '@angular/router';
 import { GameTimePipe } from './game-time.pipe';
 import { GameStore, MANUAL_SOLVER_ID } from './game-store';
 import type { GameRiddle, RiddleSolution } from './game.model';
-import { isAdultRegularRiddle, META_ID, RIDDLE_LIST_PATH, RIDDLE_PAGES } from './riddle-pages';
+import { JUNIOR_RIDDLE_IDS, JUNIOR_RIDDLE_PAGES } from '../junior-riddles/junior-riddle-pages';
+import {
+  isAdultRegularRiddle,
+  isJuniorRiddle,
+  JUNIOR_META_ID,
+  META_ID,
+  RIDDLE_LIST_PATH,
+  RIDDLE_PAGES,
+} from './riddle-pages';
 import { RiddleRelease, RIDDLE_PREVIEW, RIDDLE_PREVIEW_PATH } from './riddle-release';
+
+interface RiddlePageDefinition {
+  readonly title: string;
+}
 
 interface TeamProgressEntry {
   readonly id: string;
   readonly title: string;
   readonly riddle?: GameRiddle;
+  readonly junior: boolean;
   readonly meta: boolean;
   readonly solutions: readonly RiddleSolution[];
 }
@@ -35,6 +48,14 @@ export class TeamProgress extends QuoteRotation {
   private readonly turn = signal(0);
   protected readonly metaSolved = computed(() =>
     this.entries().some((entry) => entry.meta && this.isSolved(entry)),
+  );
+  protected readonly juniorMetaUnlocked = computed(
+    () =>
+      this.juniorRegularEntries().length === JUNIOR_RIDDLE_IDS.length &&
+      this.juniorRegularEntries().every((entry) => entry.solutions.length > 0),
+  );
+  protected readonly juniorMetaSolved = computed(() =>
+    this.juniorEntries().some((entry) => entry.meta && this.isSolved(entry)),
   );
   private readonly now = signal(Date.now());
   private readonly remaining = computed(() =>
@@ -105,50 +126,74 @@ export class TeamProgress extends QuoteRotation {
   private readonly preview = inject(RIDDLE_PREVIEW);
   private readonly release = inject(RiddleRelease);
   protected readonly homePath = (this.preview ? RIDDLE_PREVIEW_PATH : '') + RIDDLE_LIST_PATH;
-  protected readonly entries = computed<readonly TeamProgressEntry[]>(() => {
+  protected readonly entries = computed<readonly TeamProgressEntry[]>(() =>
+    this.entriesFor(RIDDLE_PAGES, true),
+  );
+  protected readonly juniorEntries = computed<readonly TeamProgressEntry[]>(() =>
+    this.entriesFor(JUNIOR_RIDDLE_PAGES, false),
+  );
+  protected readonly regularEntries = computed(() => this.entries().filter((entry) => !entry.meta));
+  protected readonly juniorRegularEntries = computed(() =>
+    this.juniorEntries().filter((entry) => !entry.meta),
+  );
+  protected readonly solvedCount = computed(
+    () => this.regularEntries().filter((entry) => entry.solutions.length > 0).length,
+  );
+  protected readonly juniorSolvedCount = computed(
+    () => this.juniorRegularEntries().filter((entry) => entry.solutions.length > 0).length,
+  );
+
+  private entriesFor(
+    pages: Readonly<Record<string, RiddlePageDefinition>>,
+    includeUnknownAdultRiddles: boolean,
+  ): readonly TeamProgressEntry[] {
     const liveById = new Map(this.game.riddles().map((riddle) => [riddle.id, riddle]));
     const knownIds = new Set<string>();
     const entries: TeamProgressEntry[] = [];
 
-    for (const [id, page] of Object.entries(RIDDLE_PAGES)) {
+    for (const [id, page] of Object.entries(pages)) {
       const live = liveById.get(id);
       knownIds.add(id);
       entries.push({
         id,
         title: page.title,
         riddle: live,
-        meta: id === META_ID,
+        junior: isJuniorRiddle(id),
+        meta: id === META_ID || id === JUNIOR_META_ID,
         solutions: live?.solutions ?? [],
       });
     }
 
-    for (const riddle of this.game.riddles()) {
-      if (!knownIds.has(riddle.id) && isAdultRegularRiddle(riddle.id)) {
-        entries.push({
-          id: riddle.id,
-          title: riddle.title,
-          riddle,
-          meta: false,
-          solutions: riddle.solutions,
-        });
+    if (includeUnknownAdultRiddles) {
+      for (const riddle of this.game.riddles()) {
+        if (!knownIds.has(riddle.id) && isAdultRegularRiddle(riddle.id)) {
+          entries.push({
+            id: riddle.id,
+            title: riddle.title,
+            riddle,
+            junior: false,
+            meta: false,
+            solutions: riddle.solutions,
+          });
+        }
       }
     }
 
     return entries;
-  });
-  protected readonly regularEntries = computed(() => this.entries().filter((entry) => !entry.meta));
-  protected readonly solvedCount = computed(
-    () => this.regularEntries().filter((entry) => entry.solutions.length > 0).length,
-  );
+  }
 
   protected isLocked(entry: TeamProgressEntry): boolean {
-    if (entry.meta) return !this.game.teamMetaUnlocked();
+    if (entry.meta)
+      return !(entry.junior ? this.juniorMetaUnlocked() : this.game.teamMetaUnlocked());
     if (!entry.riddle) return false;
     return !this.release.isUnlocked(entry.riddle);
   }
 
   protected isSolved(entry: TeamProgressEntry): boolean {
-    return entry.solutions.length > 0 && (!entry.meta || this.game.teamMetaUnlocked());
+    return (
+      entry.solutions.length > 0 &&
+      (!entry.meta || (entry.junior ? this.juniorMetaUnlocked() : this.game.teamMetaUnlocked()))
+    );
   }
 
   protected status(entry: TeamProgressEntry): string {

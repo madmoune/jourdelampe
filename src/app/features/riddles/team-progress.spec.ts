@@ -3,7 +3,14 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { GameStore } from './game-store';
 import { TeamProgress } from './team-progress';
-import { ZEBRA_ID } from './riddle-pages';
+import {
+  JUNIOR_CAVALIER_FOU_ID,
+  JUNIOR_META_ID,
+  JUNIOR_PIGPEN_ID,
+  JUNIOR_SUDOKU_ID,
+  JUNIOR_ZEBRA_ID,
+  ZEBRA_ID,
+} from './riddle-pages';
 import { RIDDLE_PREVIEW } from './riddle-release';
 
 describe('résumé de l’avancement de l’équipe', () => {
@@ -143,7 +150,8 @@ describe('résumé de l’avancement de l’équipe', () => {
       const page = fixture.nativeElement as HTMLElement;
 
       expect(page.querySelector('h1')?.textContent).toContain('Avancement de l’équipe');
-      expect(page.querySelectorAll('.progress-card')).toHaveLength(9);
+      expect(page.querySelectorAll('[data-track="adult"] .progress-card')).toHaveLength(9);
+      expect(page.querySelectorAll('[data-track="junior"] .progress-card')).toHaveLength(5);
       const card = page.querySelector('.progress-card')!;
       expect(card.textContent).toContain('Bloquée');
       expect(card.textContent).toContain('✓ Résolue');
@@ -173,4 +181,88 @@ describe('résumé de l’avancement de l’équipe', () => {
       expect(page.querySelector('.progress-list')).toBeNull();
     },
   );
+
+  it('affiche la progression junior dans une section séparée', async () => {
+    const juniorSolvedAt = Date.parse('2026-12-31T17:30:00-05:00');
+    const riddles = signal([
+      {
+        id: JUNIOR_CAVALIER_FOU_ID,
+        title: 'Le cavalier fou',
+        prompt: '',
+        order: 0,
+        manualUnlocked: true,
+        solutions: [
+          {
+            participantId: 'child',
+            participantName: 'Léo',
+            riddleId: JUNIOR_CAVALIER_FOU_ID,
+            riddleTitle: 'Le cavalier fou',
+            roundId: 'one',
+            solvedAt: juniorSolvedAt,
+          },
+        ],
+      },
+      {
+        id: JUNIOR_PIGPEN_ID,
+        title: 'C’est nono',
+        prompt: '',
+        order: 1,
+        manualUnlocked: true,
+        solutions: [],
+      },
+      {
+        id: JUNIOR_SUDOKU_ID,
+        title: 'Sudoquoi?',
+        prompt: '',
+        order: 2,
+        manualUnlocked: true,
+        solutions: [],
+      },
+      {
+        id: JUNIOR_ZEBRA_ID,
+        title: 'Zebra en sauce',
+        prompt: '',
+        order: 3,
+        manualUnlocked: true,
+        solutions: [],
+      },
+      {
+        id: JUNIOR_META_ID,
+        title: 'Méta à l’aneth',
+        prompt: '',
+        order: 4,
+        solutions: [],
+      },
+    ]);
+    TestBed.configureTestingModule({
+      imports: [TeamProgress],
+      providers: [
+        provideRouter([]),
+        { provide: RIDDLE_PREVIEW, useValue: false },
+        {
+          provide: GameStore,
+          useValue: {
+            error: signal(''),
+            ready: signal(true),
+            mode: signal('team'),
+            riddles,
+            teamMetaUnlocked: signal(false),
+          },
+        },
+      ],
+    });
+    const fixture = TestBed.createComponent(TeamProgress);
+    await fixture.whenStable();
+    const page = fixture.nativeElement as HTMLElement;
+    const juniorSection = page.querySelector('[data-track="junior"]')?.parentElement;
+
+    expect(juniorSection?.querySelector('h2')?.textContent).toBe('Parcours junior');
+    expect(page.querySelector('.junior-summary')?.textContent).toContain('1 / 4');
+    expect(juniorSection?.textContent).toContain('Léo');
+    expect(juniorSection?.textContent).toContain('17:30:00');
+    expect(juniorSection?.querySelector('.progress-card.meta')?.textContent).toContain(
+      'Verrouillé',
+    );
+    expect(page.querySelector('[data-track="adult"]')).not.toBeNull();
+  });
 });

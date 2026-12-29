@@ -110,6 +110,19 @@
   padding-left: 8px;
   border-left: 1px solid var(--puzzle-divider);
 }
+.junior-summary strong {
+  color: #a6e7dc;
+}
+.progress-section + .progress-section {
+  margin-top: 28px;
+}
+.progress-section > h2 {
+  margin: 0 0 10px;
+  color: var(--puzzle-title);
+  font:
+    24px/1.2 Georgia,
+    serif;
+}
 .retro-window {
   --panel: #171329;
   margin-bottom: 16px;
