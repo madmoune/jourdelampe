@@ -38,6 +38,11 @@
         </div>
       }
     </div>
+    @if (valid()) {
+      <p class="grid-status grid-success" role="status">
+        ✓ Grille valide : les quatre réponses sont correctement placées.
+      </p>
+    }
   </div>
 
   <aside class="clues" aria-label="Indices des mots croisés">

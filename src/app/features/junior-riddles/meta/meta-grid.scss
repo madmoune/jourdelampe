@@ -50,6 +50,20 @@
   cursor: default;
 }
 
+.grid-status {
+  margin: 0.9rem 0 0;
+  padding: 0.75rem 1rem;
+  border: 1px solid #76934c;
+  background: #344424;
+  color: #e8f4c0;
+  font-size: 0.9375rem;
+  font-weight: 700;
+}
+
+.grid-success {
+  border-left-width: 4px;
+}
+
 .scroll-grid {
   width: fit-content;
   max-width: 100%;

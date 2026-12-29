@@ -74,6 +74,7 @@ describe('méta du parcours junior', () => {
     const fields = [...board.querySelectorAll('input')];
     expect(fields).toHaveLength(20);
     expect(fields.every((input) => input.value === '')).toBe(true);
+    expect(page.querySelector('.grid-success')).toBeNull();
     expect(board.style.getPropertyValue('--columns')).toBe('7');
     expect(clues.map((clue) => clue.querySelector('.clue-length')?.textContent?.trim())).toEqual([
       '(10 lettres)',
@@ -121,6 +122,7 @@ describe('méta du parcours junior', () => {
     harness.detectChanges();
 
     expect(clues.map((clue) => clue.textContent)).toEqual(initialClues);
+    expect(page.querySelector('.grid-success')?.textContent).toContain('Grille valide');
     const pieces = () =>
       [...page.querySelectorAll<HTMLInputElement>('.crossing input')].map((input) => input.value);
     expect(pieces()).toEqual(['COR', 'NI', 'CH', 'ON']);

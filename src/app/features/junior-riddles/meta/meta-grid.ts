@@ -42,24 +42,28 @@ const CLUES = [
     number: 1,
     direction: DOWN,
     text: 'Cartouches et autres projectiles utilisés pour tirer.',
+    answer: 'MUNITIONS',
   },
   {
     start: 2 * WIDTH,
     number: 2,
     direction: ACROSS,
     text: 'Personne qui répare les chaussures.',
+    answer: 'CORDONNIER',
   },
   {
     start: 2 * WIDTH,
     number: 2,
     direction: DOWN,
     text: 'Rebord horizontal qui dépasse en haut d’un mur.',
+    answer: 'CORNICHE',
   },
   {
     start: 5 * WIDTH,
     number: 3,
     direction: ACROSS,
     text: 'Petit morceau de tissu pour faire la poussière.',
+    answer: 'CHIFFON',
   },
 ].map((clue) => {
   const cells: number[] = [];
@@ -121,6 +125,9 @@ export class MetaGrid {
     computation: (key) => this.restore(key),
   });
   protected readonly hasLetters = computed(() => this.letters().some(Boolean));
+  protected readonly valid = computed(() =>
+    CLUES.every((clue) => clue.cells.map((cell) => this.letters()[cell]).join('') === clue.answer),
+  );
 
   protected describeCell(index: number): string {
     const row = Math.floor(index / WIDTH) + 1;
