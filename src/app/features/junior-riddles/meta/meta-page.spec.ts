@@ -66,6 +66,7 @@ describe('méta du parcours junior', () => {
     await harness.navigateByUrl(`/apercu-ia${path}`, MetaPage);
     const page = harness.routeNativeElement!;
     expect(page.querySelector('h1')?.textContent).toBe('Casquette');
+    expect(page.textContent).toContain('Réutilise les réponses des quatre autres énigmes junior');
     const clues = [...page.querySelectorAll<HTMLButtonElement>('.clues button')];
     const initialClues = clues.map((clue) => clue.textContent);
     expect(initialClues[0]).toContain('Personne qui répare les chaussures.');

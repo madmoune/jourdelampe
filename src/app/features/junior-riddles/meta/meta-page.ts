@@ -24,7 +24,7 @@ import { MetaGrid } from './meta-grid';
 export class MetaPage {
   protected readonly riddleId = JUNIOR_META_ID;
   protected readonly flavorText =
-    'Place les quatre mots dans la grille. Pour trouver le mot final, lis les croisements de gauche à droite, d’abord en haut, puis en bas.';
+    'Réutilise les réponses des quatre autres énigmes junior pour placer les mots dans la grille. Pour trouver le mot final, lis les croisements de gauche à droite, d’abord en haut, puis en bas.';
   private readonly unlocked = injectJuniorMetaUnlocked();
   private readonly game = inject(GameStore);
   private readonly participants = inject(ParticipantStore);
