@@ -15,6 +15,7 @@ import {
   ARCADE_ID,
   FOURCHETTE_ID,
   isAdultRegularRiddle,
+  isJuniorRegularRiddle,
   MANCHETTES_ID,
   MATCHMAKER_ID,
   PIGPEN_ID,
@@ -199,7 +200,7 @@ export class GameAdminStore {
   async setRiddleUnlocked(riddleId: string, unlocked: boolean): Promise<void> {
     if (
       !gameId(riddleId) ||
-      !isAdultRegularRiddle(riddleId) ||
+      (!isAdultRegularRiddle(riddleId) && !isJuniorRegularRiddle(riddleId)) ||
       !this.game.catalog().some((riddle) => riddle.id === riddleId)
     )
       throw new Error('Énigme invalide.');

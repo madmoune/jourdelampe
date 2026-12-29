@@ -3,6 +3,7 @@ import { GameStore } from './game-store';
 import { ParticipantStore } from './participant-store';
 import { isAdultRegularRiddle, JUNIOR_META_ID, META_ID, RIDDLE_COUNT } from './riddle-pages';
 import { META_PREVIEW_UNLOCKED, RIDDLE_PREVIEW } from './riddle-release';
+import { JUNIOR_RIDDLE_IDS } from '../junior-riddles/junior-riddle-pages';
 
 /** Accès au méta et aux informations débloquées, sans attribuer les réussites des autres. */
 @Injectable({ providedIn: 'root' })
@@ -38,6 +39,9 @@ export class PlayerProgress {
   });
   readonly finaleUnlocked = computed(() => !!this.finaleContext() && !!this.meta()?.infoUnlocked);
   readonly juniorMeta = computed(() => this.riddle(JUNIOR_META_ID));
+  readonly juniorMetaUnlocked = computed(
+    () => this.game.ready() && JUNIOR_RIDDLE_IDS.every((id) => this.riddle(id)?.infoUnlocked),
+  );
   readonly solvedCount = computed(
     () => this.riddles().filter((riddle) => riddle.solutions.length > 0).length,
   );
@@ -57,4 +61,10 @@ export function injectMetaUnlocked() {
   const previewUnlocked = inject(RIDDLE_PREVIEW) && inject(META_PREVIEW_UNLOCKED);
   const progress = inject(PlayerProgress);
   return computed(() => previewUnlocked || progress.metaUnlocked());
+}
+
+export function injectJuniorMetaUnlocked() {
+  const preview = inject(RIDDLE_PREVIEW);
+  const progress = inject(PlayerProgress);
+  return computed(() => preview || progress.juniorMetaUnlocked());
 }

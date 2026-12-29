@@ -46,6 +46,19 @@ export function isAdultRegularRiddle(id: string): boolean {
   );
 }
 
+export function isJuniorRegularRiddle(id: string): boolean {
+  return (
+    id === JUNIOR_CAVALIER_FOU_ID ||
+    id === JUNIOR_PIGPEN_ID ||
+    id === JUNIOR_SUDOKU_ID ||
+    id === JUNIOR_ZEBRA_ID
+  );
+}
+
+export function isJuniorRiddle(id: string): boolean {
+  return isJuniorRegularRiddle(id) || id === JUNIOR_META_ID;
+}
+
 export function riddlePage(
   id: string,
 ): { readonly path: string; readonly title: string } | undefined {

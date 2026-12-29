@@ -5,6 +5,7 @@ import { GameStore } from '../riddles/game-store';
 import { GameAdminSession } from './game-admin-session';
 import { GameAdminStore } from './game-admin-store';
 import { GameMode } from '../riddles/game.model';
+import { JUNIOR_CAVALIER_FOU_ID } from '../riddles/riddle-pages';
 
 const sdk = vi.hoisted(() => ({ onValue: vi.fn() }));
 vi.mock('firebase/database', () => ({
@@ -93,6 +94,20 @@ describe('gestion du jeu et suivi des joueurs', () => {
     expect(update).toHaveBeenCalledExactlyOnceWith(
       'game/catalog/first',
       { manualUnlocked: true },
+      'admin-token',
+    );
+  });
+
+  it('bloque une énigme junior avec la session de gestion', async () => {
+    const game = TestBed.inject(GameStore) as unknown as {
+      catalog: { set: (value: readonly { id: string }[]) => void };
+    };
+    game.catalog.set([{ id: 'first' }, { id: 'second' }, { id: JUNIOR_CAVALIER_FOU_ID }]);
+
+    await store.setRiddleUnlocked(JUNIOR_CAVALIER_FOU_ID, false);
+    expect(update).toHaveBeenCalledExactlyOnceWith(
+      `game/catalog/${JUNIOR_CAVALIER_FOU_ID}`,
+      { manualUnlocked: false },
       'admin-token',
     );
   });

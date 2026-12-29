@@ -269,6 +269,28 @@ function attempt(answer, correct, kind = 'answer', extra = {}, normalizedAnswer 
     ...extra,
   };
 }
+await request(
+  'game/catalog/junior-cavalier-fou',
+  'PUT',
+  { title: 'Le cavalier fou', prompt: '', order: 2, manualUnlocked: false },
+  200,
+  admin,
+);
+await request(
+  'game/attempts/player/junior-cavalier-fou/manual-locked',
+  'PUT',
+  attempt('FAUX', false),
+  401,
+  'player',
+);
+await request('game/catalog/junior-cavalier-fou/manualUnlocked', 'PUT', true, 200, admin);
+await request(
+  'game/attempts/player/junior-cavalier-fou/unlocked',
+  'PUT',
+  attempt('FAUX', false),
+  200,
+  'player',
+);
 await request('game/attempts/player/first/wrong', 'PUT', attempt('FAUX', false), 200, 'player');
 await request(
   'game/attempts/player/first/forged-success',

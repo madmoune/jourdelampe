@@ -4,8 +4,15 @@ import { provideRouter, Router, Routes } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { routes } from './app.routes';
 import { AiPortalState } from './features/ai-home/ai-portal-state';
+import { JUNIOR_RIDDLE_PAGES } from './features/junior-riddles/junior-riddle-pages';
 import { GameStore } from './features/riddles/game-store';
-import { META_ID, RIDDLE_PAGES, ZEBRA_ID } from './features/riddles/riddle-pages';
+import {
+  JUNIOR_CAVALIER_FOU_ID,
+  JUNIOR_META_ID,
+  META_ID,
+  RIDDLE_PAGES,
+  ZEBRA_ID,
+} from './features/riddles/riddle-pages';
 import { ParticipantStore } from './features/riddles/participant-store';
 import { RIDDLE_PREVIEW } from './features/riddles/riddle-release';
 
@@ -46,17 +53,19 @@ function probeRoutes(config: Routes): Routes {
 
 describe('ouverture publique et liens de prévisualisation', () => {
   beforeEach(() => {
-    const catalog = Object.entries(RIDDLE_PAGES).map(([id, page]) => ({
-      id,
-      title: page.title,
-      prompt: '',
-      order: 0,
-      ...(id === META_ID ? {} : { manualUnlocked: true }),
-    }));
+    const catalog = [...Object.entries(RIDDLE_PAGES), ...Object.entries(JUNIOR_RIDDLE_PAGES)].map(
+      ([id, page]) => ({
+        id,
+        title: page.title,
+        prompt: '',
+        order: 0,
+        ...(id === META_ID || id === JUNIOR_META_ID ? {} : { manualUnlocked: true }),
+      }),
+    );
     const riddles = catalog.map((riddle) => ({
       ...riddle,
       solutions:
-        riddle.id === META_ID
+        riddle.id === META_ID || riddle.id === JUNIOR_META_ID
           ? []
           : [{ participantId: 'alice', participantName: 'Alice', riddleId: riddle.id }],
     }));
@@ -114,6 +123,29 @@ describe('ouverture publique et liens de prévisualisation', () => {
     const harness = await RouterTestingHarness.create();
     await harness.navigateByUrl('/enigmes/zebra-pretzel', RouteProbe);
     expect(TestBed.inject(Router).url).toBe('/enigmes');
+  });
+
+  it('redirige une énigme junior bloquée vers la sélection junior', async () => {
+    TestBed.overrideProvider(GameStore, {
+      useValue: {
+        ready: signal(true),
+        error: signal(''),
+        catalog: signal([
+          {
+            id: JUNIOR_CAVALIER_FOU_ID,
+            title: 'Le cavalier fou',
+            prompt: '',
+            order: 0,
+            manualUnlocked: false,
+          },
+        ]),
+        riddles: signal([]),
+        mode: signal('team'),
+      },
+    });
+    const harness = await RouterTestingHarness.create();
+    await harness.navigateByUrl('/enigmes-juniors/le-cavalier-fou', RouteProbe);
+    expect(TestBed.inject(Router).url).toBe('/enigmes-juniors');
   });
 
   it('respecte aussi le blocage manuel dans l’aperçu IA', async () => {

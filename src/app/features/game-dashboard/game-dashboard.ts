@@ -12,7 +12,11 @@ import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { GameTimePipe } from '../riddles/game-time.pipe';
 import { GameMode } from '../riddles/game.model';
-import { isAdultRegularRiddle } from '../riddles/riddle-pages';
+import {
+  isAdultRegularRiddle,
+  isJuniorRegularRiddle,
+  isJuniorRiddle,
+} from '../riddles/riddle-pages';
 import { GameAdminSession } from './game-admin-session';
 import { GameAdminStore } from './game-admin-store';
 
@@ -118,7 +122,22 @@ export class GameDashboard {
     readonly id: string;
     readonly configured: boolean;
   }): boolean {
-    return riddle.configured && isAdultRegularRiddle(riddle.id);
+    return (
+      riddle.configured && (isAdultRegularRiddle(riddle.id) || isJuniorRegularRiddle(riddle.id))
+    );
+  }
+
+  protected isJuniorRiddle(id: string): boolean {
+    return isJuniorRiddle(id);
+  }
+
+  protected isRiddleUnlocked(riddle: {
+    readonly id: string;
+    readonly manualUnlocked?: boolean;
+  }): boolean {
+    return isJuniorRegularRiddle(riddle.id)
+      ? riddle.manualUnlocked !== false
+      : riddle.manualUnlocked === true;
   }
 
   protected async toggleRiddleUnlock(riddle: {
@@ -127,7 +146,7 @@ export class GameDashboard {
     readonly manualUnlocked?: boolean;
   }): Promise<void> {
     if (this.busy()) return;
-    const unlocked = riddle.manualUnlocked !== true;
+    const unlocked = !this.isRiddleUnlocked(riddle);
     await this.perform(async () => {
       await this.store.setRiddleUnlocked(riddle.id, unlocked);
       this.message.set(

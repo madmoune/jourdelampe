@@ -6,6 +6,7 @@ import { GameStore } from './game-store';
 import { ParticipantStore } from './participant-store';
 import { RiddleSubmissions } from './riddle-submissions';
 import { GameRiddle, RiddleSolution } from './game.model';
+import { JUNIOR_CAVALIER_FOU_ID, JUNIOR_META_ID } from './riddle-pages';
 
 describe('validation et historique des réponses', () => {
   let update: ReturnType<typeof vi.fn>;
@@ -31,12 +32,16 @@ describe('validation et historique des réponses', () => {
       providers: [
         { provide: FirebaseRest, useValue: { update } },
         { provide: AnonymousSession, useValue: { token: async () => 'test-token' } },
-        { provide: ParticipantStore, useValue: { requireParticipant } },
+        {
+          provide: ParticipantStore,
+          useValue: { requireParticipant, participant: signal({ id: 'alice', name: 'Alice Roy' }) },
+        },
         {
           provide: GameStore,
           useValue: {
             ready: signal(true),
             round: signal({ id: 'one', resetAt: 1 }),
+            mode: signal('team'),
             riddles,
           },
         },
@@ -187,6 +192,61 @@ describe('validation et historique des réponses', () => {
       throw new Error('Nom requis');
     });
     await expect(submissions.submit('a', 'lampe')).rejects.toThrow('Nom requis');
+    expect(update).not.toHaveBeenCalled();
+  });
+
+  it('refuse une réponse à une énigme junior bloquée', async () => {
+    riddles.set([
+      {
+        id: JUNIOR_CAVALIER_FOU_ID,
+        title: 'Le cavalier fou',
+        prompt: '',
+        order: 0,
+        manualUnlocked: false,
+        solutions: [],
+      },
+    ]);
+
+    await expect(submissions.submit(JUNIOR_CAVALIER_FOU_ID, 'réponse')).rejects.toThrow(
+      'verrouillée',
+    );
+    expect(update).not.toHaveBeenCalled();
+  });
+
+  it('refuse le méta junior tant que les quatre énigmes ne sont pas résolues', async () => {
+    const juniorIds = [JUNIOR_CAVALIER_FOU_ID, 'junior-pigpen', 'junior-sudoku', 'junior-zebra'];
+    riddles.set([
+      ...juniorIds.map((id, order) => ({
+        id,
+        title: id,
+        prompt: '',
+        order,
+        solutions:
+          id === JUNIOR_CAVALIER_FOU_ID
+            ? [
+                {
+                  participantId: 'alice',
+                  participantName: 'Alice Roy',
+                  riddleId: id,
+                  riddleTitle: id,
+                  roundId: 'one',
+                  solvedAt: 1,
+                },
+              ]
+            : [],
+      })),
+      {
+        id: JUNIOR_META_ID,
+        title: 'Méta à l’aneth',
+        prompt: '',
+        order: 4,
+        solutions: [],
+      },
+    ]);
+
+    await expect(submissions.submit(JUNIOR_META_ID, 'cornichon')).rejects.toThrow(
+      'méta junior reste verrouillé',
+    );
     expect(update).not.toHaveBeenCalled();
   });
 

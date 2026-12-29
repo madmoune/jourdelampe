@@ -10,7 +10,7 @@ import {
   JUNIOR_SUDOKU_ID,
   JUNIOR_ZEBRA_ID,
 } from '../riddles/riddle-pages';
-import { RIDDLE_PREVIEW, RIDDLE_PREVIEW_PATH } from '../riddles/riddle-release';
+import { RiddleRelease, RIDDLE_PREVIEW, RIDDLE_PREVIEW_PATH } from '../riddles/riddle-release';
 import { RiddleResults } from '../riddles/riddle-results';
 import { GameStore } from '../riddles/game-store';
 import { ParticipantStore } from '../riddles/participant-store';
@@ -57,6 +57,7 @@ export class JuniorRiddleGame {
   protected readonly pagePrefix = this.preview ? RIDDLE_PREVIEW_PATH : '';
   protected readonly game = inject(GameStore);
   protected readonly progress = inject(PlayerProgress);
+  private readonly release = inject(RiddleRelease);
   private readonly participants = inject(ParticipantStore);
   protected readonly pageFor = juniorRiddlePage;
   protected readonly metaId = JUNIOR_META_ID;
@@ -69,12 +70,17 @@ export class JuniorRiddleGame {
       if (existing) return existing;
       if (!this.preview) return null;
       const draft = PREVIEW_RIDDLES.find((riddle) => riddle.id === id);
-      return draft
-        ? { ...draft, solutions: [], solvedByMe: false, infoUnlocked: false }
-        : null;
+      return draft ? { ...draft, solutions: [], solvedByMe: false, infoUnlocked: false } : null;
     });
   });
   protected readonly revealContext = computed(
     () => `${this.participants.participant()?.id}:${this.game.round()?.id}:${this.game.mode()}`,
   );
+
+  protected isUnlocked(riddle: {
+    readonly id: string;
+    readonly manualUnlocked?: boolean;
+  }): boolean {
+    return this.release.isUnlocked(riddle, riddle.id);
+  }
 }

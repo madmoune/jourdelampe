@@ -4,7 +4,12 @@ import { DatabaseWriteError, FirebaseRest } from '../../core/services/firebase-r
 import { GameStore } from './game-store';
 import { normalizeAnswer, validGridCode } from './game.model';
 import { ParticipantStore } from './participant-store';
-import { isAdultRegularRiddle, META_ID } from './riddle-pages';
+import {
+  isAdultRegularRiddle,
+  isJuniorRegularRiddle,
+  JUNIOR_META_ID,
+  META_ID,
+} from './riddle-pages';
 import { PlayerProgress } from './player-progress';
 import { RiddleRelease, RIDDLE_PREVIEW } from './riddle-release';
 
@@ -43,10 +48,16 @@ export class RiddleSubmissions {
     const round = this.game.round();
     if (!this.game.ready() || !riddle || !round)
       throw new Error('Cette énigme est indisponible pour le moment.');
-    if (isAdultRegularRiddle(riddleId) && !this.release.isUnlocked(riddle))
+    if (
+      (isAdultRegularRiddle(riddleId) || isJuniorRegularRiddle(riddleId)) &&
+      !this.release.isUnlocked(riddle, riddleId)
+    )
       throw new Error('Cette énigme est verrouillée pour le moment.');
     if (!this.preview && riddleId === META_ID && !this.progress.metaUnlocked()) {
       throw new Error('Le méta reste verrouillé jusqu’à la résolution de toutes les énigmes.');
+    }
+    if (!this.preview && riddleId === JUNIOR_META_ID && !this.progress.juniorMetaUnlocked()) {
+      throw new Error('Le méta junior reste verrouillé jusqu’à la résolution des quatre énigmes.');
     }
     const normalized = normalizeAnswer(answer);
     if (!normalized || answer.length > 200 || normalized.length > 200)

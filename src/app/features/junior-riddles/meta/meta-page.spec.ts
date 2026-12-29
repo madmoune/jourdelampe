@@ -3,6 +3,8 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { routes } from '../../../app.routes';
+import { AnonymousSession } from '../../../core/services/anonymous-session';
+import { FirebaseRest } from '../../../core/services/firebase-rest';
 import { GameMode } from '../../riddles/game.model';
 import { GameStore } from '../../riddles/game-store';
 import { ParticipantStore } from '../../riddles/participant-store';
@@ -18,7 +20,7 @@ const juniorKey = 'jdl-junior-meta-v2:alice:one';
 const previousJuniorKey = 'jdl-junior-meta-v1:alice:one';
 const riddle = (id: string, solver?: string) => ({
   id,
-  solutions: solver ? [{ participantId: solver }] : [],
+  solutions: solver ? [{ participantId: solver, solvedAt: 0 }] : [],
 });
 
 describe('méta du parcours junior', () => {
@@ -47,8 +49,13 @@ describe('méta du parcours junior', () => {
             participant: signal({ id: 'alice', name: 'Alice' }),
             canSolve: signal(true),
             loading: signal(false),
+            saving: signal(false),
+            error: signal(''),
+            retry: vi.fn(),
           },
         },
+        { provide: AnonymousSession, useValue: { token: vi.fn() } },
+        { provide: FirebaseRest, useValue: { read: vi.fn() } },
       ],
     });
   });
@@ -65,7 +72,7 @@ describe('méta du parcours junior', () => {
     const harness = await RouterTestingHarness.create();
     await harness.navigateByUrl(`/apercu-ia${path}`, MetaPage);
     const page = harness.routeNativeElement!;
-    expect(page.querySelector('h1')?.textContent).toBe('Casquette');
+    expect(page.querySelector('h1')?.textContent).toBe('Méta à l’aneth');
     expect(page.textContent).toContain('Réutilise les réponses des quatre autres énigmes junior');
     const clues = [...page.querySelectorAll<HTMLButtonElement>('.clues button')];
     const initialClues = clues.map((clue) => clue.textContent);
@@ -144,20 +151,23 @@ describe('méta du parcours junior', () => {
   it.each([
     ['M', ''],
     ['MU', 'U'],
-  ])('restaure le brouillon lorsque l’ancienne première case contient %s', async (saved, second) => {
-    const previous = Array<string>(42).fill('');
-    previous[4] = saved;
-    previous[7] = 'COR';
-    previous[32] = 'ON';
-    localStorage.setItem(previousJuniorKey, JSON.stringify(previous));
-    const harness = await RouterTestingHarness.create();
-    await harness.navigateByUrl(`/apercu-ia${path}`, MetaPage);
-    const page = harness.routeNativeElement!;
-    const read = (index: number) =>
-      page.querySelector<HTMLInputElement>(`#meta-cell-${index}`)!.value;
+  ])(
+    'restaure le brouillon lorsque l’ancienne première case contient %s',
+    async (saved, second) => {
+      const previous = Array<string>(42).fill('');
+      previous[4] = saved;
+      previous[7] = 'COR';
+      previous[32] = 'ON';
+      localStorage.setItem(previousJuniorKey, JSON.stringify(previous));
+      const harness = await RouterTestingHarness.create();
+      await harness.navigateByUrl(`/apercu-ia${path}`, MetaPage);
+      const page = harness.routeNativeElement!;
+      const read = (index: number) =>
+        page.querySelector<HTMLInputElement>(`#meta-cell-${index}`)!.value;
 
-    expect([read(4), read(11), read(14), read(39)]).toEqual(['M', second, 'COR', 'ON']);
-  });
+      expect([read(4), read(11), read(14), read(39)]).toEqual(['M', second, 'COR', 'ON']);
+    },
+  );
 
   it('déverrouille le méta public après les quatre énigmes selon le mode et soumet au dossier junior', async () => {
     const adult = riddle(META_ID, 'alice');
@@ -165,22 +175,22 @@ describe('méta du parcours junior', () => {
     const batch = JUNIOR_RIDDLE_IDS.map((id) => riddle(id, 'bob'));
     riddles.set([...batch.slice(1), riddle(FOURCHETTE_ID, 'bob'), adult, junior]);
     const harness = await RouterTestingHarness.create();
-    await harness.navigateByUrl(path, MetaPage);
-    const page = harness.routeNativeElement!;
-    const grid = () => page.querySelector('app-junior-meta-grid');
-    expect(page.textContent).toContain('Résous les quatre énigmes');
-    expect(grid()).toBeNull();
+    await harness.navigateByUrl(path);
+    let page = harness.routeNativeElement!;
+    expect(page.querySelector('.meta-status')?.textContent).toContain('Résous les 4 énigmes');
+    expect(page.querySelector('app-junior-meta-grid')).toBeNull();
 
     riddles.set([...batch, adult, junior]);
     harness.detectChanges();
-    expect(grid()).not.toBeNull();
+    expect(page.querySelector('.meta-status .puzzle-link')).not.toBeNull();
     mode.set('individual');
     harness.detectChanges();
-    expect(grid()).toBeNull();
+    expect(page.querySelector('.meta-status')?.textContent).toContain('Verrouillé');
     riddles.set([...JUNIOR_RIDDLE_IDS.map((id) => riddle(id, 'alice')), adult, junior]);
     harness.detectChanges();
-    await harness.fixture.whenStable();
-    expect(grid()).not.toBeNull();
+    await harness.navigateByUrl(path, MetaPage);
+    page = harness.routeNativeElement!;
+    expect(page.querySelector('app-junior-meta-grid')).not.toBeNull();
 
     const dialog = page.querySelector('dialog')!;
     Object.defineProperty(dialog, 'showModal', {

@@ -4,7 +4,7 @@ import { provideRouter } from '@angular/router';
 import { GameAdminStore } from './game-admin-store';
 import { GameDashboard } from './game-dashboard';
 import { GameMode } from '../riddles/game.model';
-import { MATCHMAKER_ID } from '../riddles/riddle-pages';
+import { JUNIOR_CAVALIER_FOU_ID, MATCHMAKER_ID } from '../riddles/riddle-pages';
 import { Participant } from '../riddles/participant';
 import { summarizePlayers } from './player-overview';
 
@@ -282,6 +282,34 @@ describe('tableau de bord protégé et confirmations de remise à zéro', () => 
     await fixture.whenStable();
     expect(store.setRiddleUnlocked).toHaveBeenLastCalledWith('a', false);
     expect(unlockButton.getAttribute('aria-checked')).toBe('false');
+  });
+
+  it('identifie une énigme junior et permet de la bloquer', async () => {
+    const { fixture, page, store, riddles } = await setup(true);
+    riddles.update((current) => [
+      ...current,
+      {
+        id: JUNIOR_CAVALIER_FOU_ID,
+        title: 'Le cavalier fou',
+        prompt: '',
+        order: 1,
+        solutions: [],
+      },
+    ]);
+    await fixture.whenStable();
+
+    const card = [...page.querySelectorAll<HTMLElement>('.riddle-card')].find((item) =>
+      item.textContent?.includes('Le cavalier fou'),
+    )!;
+    expect(card.querySelector('.junior-badge')?.textContent).toContain('Junior');
+    const accessSwitch = card.querySelector<HTMLButtonElement>('[role="switch"]')!;
+    expect(accessSwitch.getAttribute('aria-checked')).toBe('true');
+
+    accessSwitch.click();
+    await fixture.whenStable();
+    expect(store.setRiddleUnlocked).toHaveBeenLastCalledWith(JUNIOR_CAVALIER_FOU_ID, false);
+    expect(accessSwitch.getAttribute('aria-checked')).toBe('false');
+    expect(accessSwitch.textContent).toContain('Bloquée');
   });
 
   it.each(['game', 'answers'])(

@@ -21,10 +21,7 @@ import {
   SUDOKU_ID,
   ZEBRA_ID,
 } from './features/riddles/riddle-pages';
-import {
-  requireRiddleAccess,
-  RIDDLE_PREVIEW,
-} from './features/riddles/riddle-release';
+import { requireRiddleAccess, RIDDLE_PREVIEW } from './features/riddles/riddle-release';
 
 const teamProgressRoute: Route = {
   path: 'avancement-equipe',
@@ -49,7 +46,13 @@ function juniorPuzzleRoute(
   loadComponent: Route['loadComponent'],
 ): Route {
   const page = JUNIOR_RIDDLE_PAGES[id];
-  return { path: page.path.slice(1), title: `${page.title} — Le Jour de l’AI`, loadComponent };
+  return {
+    path: page.path.slice(1),
+    title: `${page.title} — Le Jour de l’AI`,
+    data: { riddleId: id },
+    canMatch: [requireRiddleAccess],
+    loadComponent,
+  };
 }
 
 const riddleRoutes: Routes = [

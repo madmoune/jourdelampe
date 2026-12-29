@@ -219,6 +219,9 @@
             <article class="panel riddle-card" [class.solved]="riddle.solutions.length > 0">
               <div class="card-heading">
                 <h3>{{ riddle.title }}</h3>
+                @if (isJuniorRiddle(riddle.id)) {
+                  <span class="badge junior-badge">Junior</span>
+                }
                 <span class="badge">
                   {{
                     riddle.solutions.length
@@ -276,12 +279,12 @@
                     class="secondary access-switch"
                     role="switch"
                     [attr.aria-label]="'Accès des joueurs à « ' + riddle.title + ' »'"
-                    [attr.aria-checked]="riddle.manualUnlocked === true"
+                    [attr.aria-checked]="isRiddleUnlocked(riddle)"
                     [disabled]="busy()"
                     (click)="toggleRiddleUnlock(riddle)"
                   >
                     <span aria-hidden="true"></span>
-                    {{ riddle.manualUnlocked === true ? 'Débloquée' : 'Bloquée' }}
+                    {{ isRiddleUnlocked(riddle) ? 'Débloquée' : 'Bloquée' }}
                   </button>
                 }
                 <button
