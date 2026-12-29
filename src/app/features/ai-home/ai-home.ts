@@ -145,6 +145,14 @@ export class AiHome {
     this.stage.set('complete');
   }
 
+  protected returnToOriginal(): void {
+    this.clearTakeoverTimers();
+    this.portal.revealed.set(false);
+    this.titleLights.reset();
+    this.focusAfterTakeover = false;
+    this.stage.set('original');
+  }
+
   private clearTakeoverTimers(): void {
     this.timers.forEach(clearTimeout);
     this.timers.length = 0;

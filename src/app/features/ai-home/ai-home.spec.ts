@@ -13,7 +13,7 @@ import { GameStore } from '../riddles/game-store';
 import { RiddleSubmissions } from '../riddles/riddle-submissions';
 import { RIDDLE_PREVIEW } from '../riddles/riddle-release';
 import { AiQuoteRotation } from './ai-quote-rotation';
-import { AiPortalState } from './ai-portal-state';
+import { AI_PORTAL_STORAGE_KEY, AiPortalState } from './ai-portal-state';
 
 @Component({
   selector: 'app-home',
@@ -42,6 +42,7 @@ describe('prise de contrôle de l’AI', () => {
     );
     vi.spyOn(window, 'scrollTo').mockImplementation(() => {});
     window.sessionStorage.removeItem(obsoleteStorageKey);
+    window.localStorage.removeItem(AI_PORTAL_STORAGE_KEY);
     await TestBed.configureTestingModule({
       imports: [AiHome],
       providers: [
@@ -83,6 +84,7 @@ describe('prise de contrôle de l’AI', () => {
     vi.unstubAllGlobals();
     vi.useRealTimers();
     window.sessionStorage.removeItem(obsoleteStorageKey);
+    window.localStorage.removeItem(AI_PORTAL_STORAGE_KEY);
   });
 
   function createPage(): void {
@@ -203,6 +205,18 @@ describe('prise de contrôle de l’AI', () => {
     createPage();
     expect(page.querySelector('#ai-title')).not.toBeNull();
     expect(page.querySelector('.takeover-terminal')).toBeNull();
+  });
+
+  it('conserve le portail après un rechargement et permet de revenir à Jour de Lampe', () => {
+    window.localStorage.setItem(AI_PORTAL_STORAGE_KEY, '1');
+    createPage();
+    expect(page.querySelector('#ai-title')).not.toBeNull();
+
+    page.querySelector<HTMLButtonElement>('.return-to-original')!.click();
+    fixture.detectChanges();
+    expect(page.querySelector('.original-site')).not.toBeNull();
+    expect(page.querySelector('#ai-title')).toBeNull();
+    expect(window.localStorage.getItem(AI_PORTAL_STORAGE_KEY)).toBeNull();
   });
 
   it('révèle le portail si un lien de retour active l’état pendant la navigation', async () => {

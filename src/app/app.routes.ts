@@ -1,6 +1,6 @@
 import { Route, Routes } from '@angular/router';
 import { EVENT } from './core/config/event.config';
-import { AiPortalState } from './features/ai-home/ai-portal-state';
+import { AI_PORTAL_PERSIST, AiPortalState } from './features/ai-home/ai-portal-state';
 import { JUNIOR_RIDDLE_PAGES } from './features/junior-riddles/junior-riddle-pages';
 import {
   ARCADE_ID,
@@ -133,7 +133,11 @@ const riddleRoutes: Routes = [
 export const routes: Routes = [
   {
     path: 'apercu-ia',
-    providers: [{ provide: RIDDLE_PREVIEW, useValue: true }, AiPortalState],
+    providers: [
+      { provide: RIDDLE_PREVIEW, useValue: true },
+      { provide: AI_PORTAL_PERSIST, useValue: false },
+      AiPortalState,
+    ],
     children: [
       ...riddleRoutes,
       teamProgressRoute,

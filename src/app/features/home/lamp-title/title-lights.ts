@@ -52,4 +52,8 @@ export class TitleLights {
   toggle(id: number): void {
     this.state.update((lights) => lights.map((on, index) => (index === id ? !on : on)));
   }
+
+  reset(): void {
+    this.state.set(TITLE_ROWS.flat(2).map(() => true));
+  }
 }
