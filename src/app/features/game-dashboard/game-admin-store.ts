@@ -16,6 +16,7 @@ import {
   FOURCHETTE_ID,
   isAdultRegularRiddle,
   isJuniorRegularRiddle,
+  isJuniorRiddle,
   MANCHETTES_ID,
   MATCHMAKER_ID,
   PIGPEN_ID,
@@ -82,7 +83,12 @@ function completeDashboardRiddles(riddles: readonly ProgressRiddle[]): readonly 
   for (const riddle of riddles) {
     if (!FALLBACK_IDS.has(riddle.id)) completed.push({ ...riddle, configured: true });
   }
-  return completed.sort((a, b) => a.order - b.order || a.id.localeCompare(b.id));
+  return completed.sort(
+    (a, b) =>
+      Number(isJuniorRiddle(a.id)) - Number(isJuniorRiddle(b.id)) ||
+      a.order - b.order ||
+      a.id.localeCompare(b.id),
+  );
 }
 
 @Injectable()

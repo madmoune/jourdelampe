@@ -5,7 +5,12 @@ import { GameStore } from '../riddles/game-store';
 import { GameAdminSession } from './game-admin-session';
 import { GameAdminStore } from './game-admin-store';
 import { GameMode } from '../riddles/game.model';
-import { JUNIOR_CAVALIER_FOU_ID } from '../riddles/riddle-pages';
+import {
+  isJuniorRiddle,
+  JUNIOR_CAVALIER_FOU_ID,
+  JUNIOR_META_ID,
+  JUNIOR_ZEBRA_ID,
+} from '../riddles/riddle-pages';
 
 const sdk = vi.hoisted(() => ({ onValue: vi.fn() }));
 vi.mock('firebase/database', () => ({
@@ -155,6 +160,53 @@ describe('gestion du jeu et suivi des joueurs', () => {
         .slice(3)
         .every((riddle) => !riddle.configured),
     ).toBe(true);
+  });
+
+  it('regroupe les énigmes juniors après les dossiers adultes', () => {
+    const game = TestBed.inject(GameStore) as unknown as {
+      riddles: {
+        set: (
+          value: readonly {
+            id: string;
+            title: string;
+            prompt: string;
+            order: number;
+            solutions: readonly unknown[];
+          }[],
+        ) => void;
+      };
+    };
+    game.riddles.set([
+      {
+        id: JUNIOR_ZEBRA_ID,
+        title: 'Zebra junior',
+        prompt: '',
+        order: 3,
+        solutions: [],
+      },
+      {
+        id: JUNIOR_META_ID,
+        title: 'Méta junior',
+        prompt: '',
+        order: 2,
+        solutions: [],
+      },
+      {
+        id: JUNIOR_CAVALIER_FOU_ID,
+        title: 'Cavalier junior',
+        prompt: '',
+        order: 1,
+        solutions: [],
+      },
+    ]);
+
+    const ids = store.riddles().map((riddle) => riddle.id);
+    const juniorIds = ids.filter(isJuniorRiddle);
+    const firstJunior = ids.indexOf(juniorIds[0]);
+    const lastJunior = ids.lastIndexOf(juniorIds.at(-1)!);
+    expect(juniorIds).toEqual([JUNIOR_CAVALIER_FOU_ID, JUNIOR_META_ID, JUNIOR_ZEBRA_ID]);
+    expect(ids.slice(firstJunior, lastJunior + 1)).toEqual(juniorIds);
+    expect(ids.slice(0, firstJunior).every((id) => !isJuniorRiddle(id))).toBe(true);
   });
 
   it('conserve le réglage lors de la remise à zéro', async () => {
