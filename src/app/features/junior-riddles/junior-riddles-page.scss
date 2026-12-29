@@ -22,20 +22,6 @@
   text-transform: uppercase;
 }
 
-.junior-intro {
-  display: grid;
-  gap: 4px;
-  margin-bottom: 28px;
-  padding: 16px 18px;
-  border: 1px solid #5d7390;
-  background: #172238;
-  color: #d9e8f9;
-}
-
-.junior-intro strong {
-  color: var(--puzzle-accent);
-}
-
 .missions-heading {
   display: flex;
   flex-wrap: wrap;
