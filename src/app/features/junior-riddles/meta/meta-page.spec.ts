@@ -69,6 +69,7 @@ describe('méta du parcours junior', () => {
 
   it('place les quatre mots et lit toutes les lettres des quatre croisements', async () => {
     localStorage.setItem(adultKey, JSON.stringify(Array<string>(18 * 16).fill('ABC')));
+    riddles.set(JUNIOR_RIDDLE_IDS.map((id) => riddle(id, 'alice')));
     const harness = await RouterTestingHarness.create();
     await harness.navigateByUrl(`/apercu-ia${path}`, MetaPage);
     const page = harness.routeNativeElement!;
@@ -159,6 +160,7 @@ describe('méta du parcours junior', () => {
       previous[7] = 'COR';
       previous[32] = 'ON';
       localStorage.setItem(previousJuniorKey, JSON.stringify(previous));
+      riddles.set(JUNIOR_RIDDLE_IDS.map((id) => riddle(id, 'alice')));
       const harness = await RouterTestingHarness.create();
       await harness.navigateByUrl(`/apercu-ia${path}`, MetaPage);
       const page = harness.routeNativeElement!;
@@ -168,6 +170,15 @@ describe('méta du parcours junior', () => {
       expect([read(4), read(11), read(14), read(39)]).toEqual(['M', second, 'COR', 'ON']);
     },
   );
+
+  it('garde le méta verrouillé dans l’aperçu sans résolution junior', async () => {
+    const harness = await RouterTestingHarness.create();
+    await harness.navigateByUrl(`/apercu-ia${path}`);
+    const page = harness.routeNativeElement!;
+
+    expect(page.querySelector('.meta-status')?.textContent).toContain('Résous les 4 énigmes');
+    expect(page.querySelector('.meta-status .puzzle-link')).toBeNull();
+  });
 
   it('déverrouille le méta public après les quatre énigmes selon le mode et soumet au dossier junior', async () => {
     const adult = riddle(META_ID, 'alice');

@@ -64,7 +64,6 @@ export function injectMetaUnlocked() {
 }
 
 export function injectJuniorMetaUnlocked() {
-  const preview = inject(RIDDLE_PREVIEW);
   const progress = inject(PlayerProgress);
-  return computed(() => preview || progress.juniorMetaUnlocked());
+  return computed(() => progress.juniorMetaUnlocked());
 }

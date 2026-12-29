@@ -56,7 +56,7 @@ export class RiddleSubmissions {
     if (!this.preview && riddleId === META_ID && !this.progress.metaUnlocked()) {
       throw new Error('Le méta reste verrouillé jusqu’à la résolution de toutes les énigmes.');
     }
-    if (!this.preview && riddleId === JUNIOR_META_ID && !this.progress.juniorMetaUnlocked()) {
+    if (riddleId === JUNIOR_META_ID && !this.progress.juniorMetaUnlocked()) {
       throw new Error('Le méta junior reste verrouillé jusqu’à la résolution des quatre énigmes.');
     }
     const normalized = normalizeAnswer(answer);
